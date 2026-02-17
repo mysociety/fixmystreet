@@ -33,6 +33,59 @@ OpenLayers.Protocol.ArcgisHTTP = OpenLayers.Class(OpenLayers.Protocol.HTTP, {
     CLASS_NAME: "OpenLayers.Protocol.ArcgisHTTP"
 });
 
+/* Aberdeenshire */
+
+fixmystreet.assets.aberdeenshire = {};
+
+function aberdeenshire_community_bin(f) {
+    return f && f.attributes && f.attributes.feature_type_code === "GRCB";
+}
+function aberdeenshire_bin(f) {
+    return !aberdeenshire_community_bin(f);
+}
+
+var aberdeenshire_bin_default_style = new OpenLayers.Style({
+    fillColor: "#868686",
+    fillOpacity: 0.6,
+    strokeColor: "#000000",
+    strokeOpacity: 0.8,
+    strokeWidth: 2,
+    pointRadius: 4
+});
+var aberdeenshire_rule_bin_owned = create_rule(aberdeenshire_bin, {
+    fillColor: "#FFFF00",
+    pointRadius: 6
+});
+var aberdeenshire_rule_bin_not_owned = create_rule(aberdeenshire_community_bin);
+aberdeenshire_bin_default_style.addRules([ aberdeenshire_rule_bin_owned, aberdeenshire_rule_bin_not_owned ]);
+
+fixmystreet.assets.aberdeenshire.gritbin_stylemap = new OpenLayers.StyleMap({
+    'default': aberdeenshire_bin_default_style,
+    'select': fixmystreet.assets.style_default_select,
+    'hover': new OpenLayers.Style({
+        pointRadius: 8,
+        cursor: 'pointer'
+    })
+});
+
+fixmystreet.assets.aberdeenshire.grit_bin_asset_found = function(asset) {
+    if (aberdeenshire_community_bin(asset)) {
+        var message = "<p>Thank you for contacting us regarding a grit bin.</p> <p>We have reviewed the location provided and can confirm that this grit bin is managed by a local community organisation rather than Aberdeenshire Council.</p>";
+        if (asset.attributes.org) {
+            message += "<p>The organisation responsible for this grit bin can be contacted at <strong>" + asset.attributes.org + "</strong>";
+            if (asset.attributes.email) {
+                message += ', email <a href="mailto:' + asset.attributes.email + '">' + asset.attributes.email + '</a>';
+            }
+            message += ".</p>";
+        }
+        message += "<p>Any requests relating to the replenishment, maintenance, repair or replacement of this grit bin should be directed to them.</p> <p>Thank you for taking the time to report this matter.</p>";
+        asset.layer.fixmystreet.no_asset_message = message;
+        fixmystreet.message_controller.asset_not_found.call(this);
+    } else {
+        fixmystreet.message_controller.asset_found.call(this);
+    }
+};
+
 /* Bath & NE Somerset */
 
 fixmystreet.assets.banes = {};
