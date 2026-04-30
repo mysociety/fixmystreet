@@ -243,6 +243,7 @@ if ($opt->test_fixtures) {
         { area_id => 2488, categories => [ 'Grass verges / shrub beds - littering' , 'Pavement damage', 'Fly-tipping', 'Dog fouling'], name => 'Brent Council', cobrand => 'brent' },
         { area_id => 2535, categories => [ 'Abandoned vehicles', 'Graffiti', 'Street lights'], name => 'Sandwell Borough Council' },
         { area_id => 2242, categories => [ 'Abandoned vehicles', 'Graffiti', 'Street lights', 'Flooding inside a building'], name => 'Surrey County Council' },
+        { area_id => 2248, categories => [ 'Vehicle abandoned on your property', 'Graffiti', 'Street lights', 'Flooding inside a building'], name => 'Northumberland County Council' },
     ) {
         $bodies->{$_->{area_id}} = FixMyStreet::DB::Factory::Body->find_or_create($_);
         if ($_->{cobrand}) {
@@ -359,6 +360,15 @@ if ($opt->test_fixtures) {
         {"code" => "vehicle_registration", "datatype" => "string", "required" => "false", "variable" => "true", "protected" => "false", "description" => "Vehicle registration number"},
         {"code" => "vehicle_make", "datatype" => "string", "required" => "true", "variable" => "true", "protected" => "false", "description" => "Vehicle make"},
         {"code" => "vehicle_colour", "datatype" => "string", "required" => "true", "variable" => "true", "protected" => "false", "description" => "Vehicle colour"},
+    );
+    $child_cat->update;
+
+    $child_cat = FixMyStreet::DB->resultset("Contact")->find({
+        body => $bodies->{2248},
+        category => 'Vehicle abandoned on your property',
+    });
+    $child_cat->set_extra_fields(
+        {"code" => "registration", "datatype" => "string", "required" => "true", "variable" => "true", "protected" => "false", "description" => "Vehicle registration number"},
     );
     $child_cat->update;
 
