@@ -25,7 +25,15 @@ sub options_payment_method {
     my $cobrand = $c->cobrand->moniker;
     my $garden_form = $form =~ /Garden/;
 
+    # Brent special behaviour as to when DD can be signed up
+    my $staging = FixMyStreet->config('STAGING_SITE');
+    my $month = DateTime->now->set_time_zone(FixMyStreet->local_time_zone)->month;
+    my $brent_no_dd = ($cobrand eq 'brent' && $month > 2);
+
     my $dd_hint = 'Set up your payment details once, and we’ll renew your subscription automatically each year. You can update or cancel anytime.';
+    if ($brent_no_dd && $staging) {
+        $dd_hint .= ' ***STAGING SITE TESTING: in production will only be available Jan/Feb.***'
+    }
     if ($cobrand eq 'bexley') {
         # Can definitely set first_bin_discount, as we want the DD cost
         my $costs = WasteWorks::Costs->new({ cobrand => $c->cobrand, first_bin_discount => 1 });
@@ -38,7 +46,7 @@ sub options_payment_method {
         { value => 'direct_debit', label => 'Direct Debit', hint => $dd_hint, data_hide => '#form-cheque_reference-row,#form-payment_explanation-row' },
         { value => 'credit_card', label => 'Debit or Credit Card', data_hide => '#form-cheque_reference-row,#form-payment_explanation-row' },
     );
-    if (!$garden_form || $c->stash->{waste_features}->{dd_disabled}) {
+    if (!$garden_form || $c->stash->{waste_features}->{dd_disabled} || ($brent_no_dd && !$staging)) {
         # Get rid of DD option
         shift @options;
     }
