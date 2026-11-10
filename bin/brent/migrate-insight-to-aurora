@@ -1,0 +1,72 @@
+#!/usr/bin/env perl
+
+# One-off: switch Brent reports from Insight to Aurora external IDs, using
+# the CSVs exported from Aurora (Aurora case number, Insight ID, "FMS<report
+# ID>" or blank). The old ID is kept in the original_symology_external_id
+# extra field. Dry run unless --commit is given. Lists any open Insight
+# reports that are not in any of the files (the files only cover open cases).
+
+use v5.14;
+use warnings;
+
+BEGIN {
+    use File::Basename qw(dirname);
+    use File::Spec;
+    my $d = dirname(File::Spec->rel2abs($0));
+    require "$d/../../setenv.pl";
+}
+
+use Getopt::Long;
+use Text::CSV;
+use FixMyStreet::DB;
+
+GetOptions('commit' => \my $commit) && @ARGV
+    or die "Usage: $0 [--commit] path/to/mapping.csv [...]\n";
+warn "DRY RUN: use --commit to update reports\n" unless $commit;
+
+my $body = FixMyStreet::DB->resultset('Body')->find({ name => 'Brent Council' })
+    or die "Could not find Brent Council body\n";
+my $problems = FixMyStreet::DB->resultset('Problem')->to_body($body);
+
+my $csv = Text::CSV->new({ binary => 1, auto_diag => 2 });
+my @rows;
+foreach my $file (@ARGV) {
+    open my $fh, '<', $file or die "Could not open $file: $!\n";
+    $csv->getline($fh); # Header
+    while (my $row = $csv->getline($fh)) {
+        push @rows, $row;
+    }
+}
+
+my (%in_file, @unmatched);
+my $updated = 0;
+foreach my $row (@rows) {
+    my ($aurora, $insight, $ref) = @$row;
+    $in_file{$insight} = 1;
+    my ($id) = $ref =~ /^FMS(\d+)$/;
+    my $report = $id
+        ? $problems->find($id)
+        : $problems->search({ external_id => "Symology-$insight" })->single;
+    unless ($report && $report->external_id eq "Symology-$insight") {
+        push @unmatched, join(',', @$row) . ($report ? ' (report has ' . ($report->external_id // 'no external ID') . ')' : '');
+        next;
+    }
+    if ($commit) {
+        $report->set_extra_metadata(original_symology_external_id => $report->external_id);
+        $report->update({ external_id => "Aurora-$aurora" });
+    }
+    $updated++;
+}
+
+say(($commit ? 'Updated' : 'Would update') . " $updated reports");
+
+say scalar(@unmatched) . " rows not matched:";
+say "  $_" for @unmatched;
+
+my @missing = grep { !$in_file{ $_->external_id =~ s/^Symology-//r } }
+    $problems->search({
+        external_id => { -like => 'Symology-%' },
+        state => [ FixMyStreet::DB::Result::Problem->open_states ],
+    }, { order_by => 'me.id' })->all;
+say scalar(@missing) . " open Insight reports not in any file:";
+say join ',', '  ' . $_->id, $_->external_id, $_->state, $_->created->ymd for @missing;
