@@ -1391,8 +1391,19 @@ fixmystreet.assets.merton.recyling_stylemap = new OpenLayers.StyleMap({
 fixmystreet.assets.merton.park_found = function(layer) {
     fixmystreet.body_overrides.only_send(layer.fixmystreet.body);
 
-    var asset = layer.selected_feature;
+    var combined = layer.fixmystreet.combined;
+    layer = fixmystreet.map.getLayersByName(combined[0])[0];
+    var secondary_layer = fixmystreet.map.getLayersByName(combined[1])[0];
+
+    var asset = secondary_layer.selected_feature || layer.selected_feature;
     var park_name = asset.attributes.ParkName;
+
+    // Have to handle attribute setting behaviour here so that one layer
+    // doesn't overwrite the data from the other usrn:
+    $("input[name=ParkID]").val(asset.attributes.ParkID);
+    $("input[name=ParkName]").val(park_name);
+    $("input[name=AssetNumber]").val(asset.attributes.AssetNumber);
+
     if (park_name == 'Morden Hall Park') {
         layer.fixmystreet.no_asset_msg_id = '#js-not-a-park-morden-hall';
         fixmystreet.message_controller.road_not_found(layer, function() { return true; });
@@ -1412,10 +1423,12 @@ fixmystreet.assets.merton.park_found = function(layer) {
 };
 
 fixmystreet.assets.merton.park_not_found = function(layer) {
-    delete layer.map_messaging.asset;
-    fixmystreet.body_overrides.remove_only_send();
-    layer.fixmystreet.no_asset_msg_id = '#js-not-a-merton-park';
-    fixmystreet.message_controller.road_not_found(layer, function() { return true; });
+    var outcome = fixmystreet.assets.cobranduk.combined_road_not_found(layer);
+    if (outcome === 'no') {
+        delete layer.map_messaging.asset;
+        fixmystreet.body_overrides.remove_only_send();
+        layer.fixmystreet.no_asset_msg_id = '#js-not-a-merton-park';
+    }
 };
 
 fixmystreet.assets.merton.tree_asset_found = function(asset) {
