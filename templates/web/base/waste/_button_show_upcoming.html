@@ -19,6 +19,16 @@
 [% END %]
 
 [% UNLESS c.cobrand.moniker == 'merton' %]
+  [% IF c.cobrand.moniker == 'brent' AND report.get_extra_field_value('payment_method') == 'credit_card' %]
+<p>
+  To ensure continuity of service, you can set up a direct debit now which will
+  be in place when your service is due for renewal.
+</p>
+<p>
+  <a href="[% c.cobrand.waste_dd_redirect_url(c) %]" class="govuk-button">Set up a direct debit</a>
+</p>
+  [% END %]
+
 <p>
   <a href="[% bin_days_url %]" class="govuk-button">[% button_text %]</a>
 </p>

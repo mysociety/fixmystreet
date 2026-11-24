@@ -1632,7 +1632,17 @@ sub waste_post_report_creation {
             $report->state('fixed - council');
         }
         $report->update;
-    }
+    } elsif ($report->category eq 'Garden Subscription') {
+        my $c = $self->{c};
+        $report->set_extra_metadata('address_parts' => {
+            houseno => $c->stash->{property}->{first_part} || '',
+            streetname => $c->stash->{property}->{street} || '',
+            area => $c->stash->{property}->{town} || '',
+            postcode => $c->stash->{property}->{postcode} || '',
+        });
+        $report->update;
+    };
+
 };
 
 =item * Uses custom text for the title field for new reports.
@@ -1802,6 +1812,8 @@ sub waste_dd_redirect_url {
     my ($first, $last) = $p->name =~ /(\S+)(?:\.?\s+(.+))?/;
 
     my $url = URI->new($self->feature('payment_gateway')->{dd_push_url});
+    my $address_parts = $p->get_extra_metadata('address_parts');
+
     $url->query_form(
         %{$url->query_form_hash},
         redirectlink => '/en',
@@ -1813,11 +1825,11 @@ sub waste_dd_redirect_url {
         emailaddress => $p->user->email,
         telephonenumber => $p->user->phone,
         payAmount => $amount,
-        houseno => $property->{first_part},
-        streetname => $property->{street},
-        area => $property->{town},
-        postcode => $property->{postcode},
-        additionalref => $c->cobrand->waste_payment_ref_council_code . '-' . $p->id . '-' . $c->stash->{property}{uprn},
+        houseno => $address_parts->{'houseno'},
+        streetname => $address_parts->{'streetname'},
+        area => $address_parts->{'area'},
+        postcode => $address_parts->{'postcode'},
+        additionalref => $c->cobrand->waste_payment_ref_council_code . '-' . $p->id . '-' . $p->uprn,
     );
     # This form does not handle + as space
     $url = "$url";
