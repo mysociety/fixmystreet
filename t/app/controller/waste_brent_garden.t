@@ -3,6 +3,7 @@ use Test::MockTime qw(:all);
 use FixMyStreet::TestMech;
 use FixMyStreet::Script::Reports;
 use List::MoreUtils qw(firstidx);
+use File::Temp 'tempdir';
 
 FixMyStreet::App->log->disable('info');
 END { FixMyStreet::App->log->enable('info'); }
@@ -173,6 +174,7 @@ sub _garden_waste_service_units {
         } } };
 }
 
+my $UPLOAD_DIR = tempdir( CLEANUP => 1 );
 FixMyStreet::override_config {
     ALLOWED_COBRANDS => 'brent',
     MAPIT_URL => 'http://mapit.uk/',
@@ -195,6 +197,7 @@ FixMyStreet::override_config {
         } },
         anonymous_account => { brent => 'anonymous.customer' },
     },
+    PHOTO_STORAGE_OPTIONS => { UPLOAD_DIR => $UPLOAD_DIR },
 }, sub {
     my ($p) = $mech->create_problems_for_body(1, $body->id, 'Garden Subscription - New', {
         user_id => $user->id,
