@@ -18,7 +18,11 @@ INCLUDE '_email_top.html';
 
 <th style="[% td_style %][% primary_column_style %]" id="primary_column">
   [% start_padded_box | safe %]
+  [% IF cobrand.moniker == 'dudley' %]
+  <h1 style="[% h1_style %]">Your [% report.category %] report has been&nbsp;logged</h1>
+  [% ELSE %]
   <h1 style="[% h1_style %]">Your report has been&nbsp;logged</h1>
+  [% END %]
   [% IF cobrand.moniker == 'northnorthants' %]
   <p style="[% p_style %]">Your report to [% report.body %] has been logged on the Highways reporting system.</p>
   [% ELSE %]
