@@ -12,6 +12,7 @@
         - Disable anonymous reporting button when submitted.
         - Add WEBP support to photo uploads.
         - Added simple CSS styling to RSS feeds, as XSLT has been removed. #5839
+        - Fix the “Report a problem here” link on zoomed-in area maps. #6221
     - Accessibility improvements:
         - Improved accessibility of small drawer. #5354
         - Added skip report tools to Around page. #5354
