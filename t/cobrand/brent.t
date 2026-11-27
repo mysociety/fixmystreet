@@ -6,6 +6,10 @@ use File::Temp 'tempdir';
 use Test::MockTime qw(:all);
 use Test::MockModule;
 use Test::Output;
+use FixMyStreet::Script::CommentsOnReports;
+use MIME::Base64;
+use DateTime;
+use Test::Exception;
 
 my $mech = FixMyStreet::TestMech->new;
 
@@ -2225,6 +2229,59 @@ subtest 'Dashboard CSV pre-generation' => sub {
   }
 };
 
+subtest 'Email csv file of comments on reports' => sub {
+    my ($problem, $problem2) = $mech->create_problems_for_body(2, $brent->id, 'Title', {
+        areas => "2488", category => 'Graffiti', cobrand => 'brent', user => $user1
+    });
+    my $id1 = $problem->id;
+    my $id2 = $problem2->id;
+    my $date;
+    my ($comment) = $mech->create_comment_for_problem($problem, $user1, 'User Name', 'Never mind', 'f', 'confirmed');
+    $comment->discard_changes;
+    dies_ok { FixMyStreet::Script::CommentsOnReports::send({
+       council_name => 'Bren Council',
+       send_to => 'test@localhost.com',
+       subject => 'Your Report',
+       message_body => "Report attached to email"
+    })};
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment created today doesn't show";
+
+    $date = &_csv_reporting_update_date(1, $comment);
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
+https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Never mind"$/, "Comment confirmed yesterday shows";
+
+    $date = &_csv_reporting_update_date(8, $comment);
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment created 8 days ago doesn't show";
+
+    $date = &_csv_reporting_update_date(7, $comment);
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
+https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Never mind"$/, "Comment created 7 days ago shows";
+
+    $comment->set_extra_metadata(is_body_user => $comment_user->id);
+    $comment->update;
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Body user comment doesn't show";
+
+    $date = &_csv_reporting_update_date(1, $comment);
+    my $current_problem = $problem;
+    for my $comment_text ('Comment 2', 'Comment 3', 'Comment 4', 'Comment 5') {
+        $current_problem = $problem2 if $comment_text eq 'Comment 4';
+        $comment = $mech->create_comment_for_problem($current_problem, $user1, 'User Name', "$comment_text", 'f', 'confirmed', undef, { confirmed => $date });
+        $comment->created($date);
+        $comment->update;
+        $comment->discard_changes;
+    };
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
+https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Comment 2"
+https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Comment 3"
+https:\/\/report.brent.gov.uk\/report\/$id2,Graffiti,confirmed,"User Name",$date,"Comment 4"
+https:\/\/report.brent.gov.uk\/report\/$id2,Graffiti,confirmed,"User Name",$date,"Comment 5"$/, 'Multiple reports have multiple comments, still no body user comment';
+};
+
 sub get_report_from_redirect {
     my $url = shift;
 
@@ -2252,6 +2309,34 @@ sub shared_echo_mocks {
     $e->mock('GetEventsForObject', sub { [] });
     $e->mock('GetTasks', sub { [] });
     return $e;
+}
+
+sub _trigger_sending_report {
+    my $dir = tempdir( CLEANUP => 1 );
+    $mech->clear_emails_ok;
+    FixMyStreet::Script::CommentsOnReports::send({
+       council_name => 'Brent Council',
+       send_to => 'test@localhost.com',
+       subject => 'Your Report',
+       message_body => "Report attached to email"
+    });
+    my $email = $mech->get_email;
+    is $email->header('Subject'), 'Your Report', 'Subject set correctly';
+    is $email->header('From'), 'do-not-reply@example.org', 'Sets the from';
+    is $email->header('To'), 'test@localhost.com', 'Sets the to';
+    my @parts = $email->subparts;
+    return decode_base64($parts[1]->body_raw);
+};
+
+sub _csv_reporting_update_date {
+    my ($subtraction, $comment) = @_;
+
+    my $date = DateTime->today->subtract( days => $subtraction );
+    $date = $date->add( hours => 2);
+    $comment->confirmed($date);
+    $comment->created($date);
+    $comment->update;
+    return $date;
 }
 
 done_testing();
