@@ -84,6 +84,13 @@ my %CONTAINERS = (
 );
 lock_hash(%CONTAINERS);
 
+my %GARDEN_CONTAINER_IDS = (
+    bin240 => 1915,
+    bin140 => 1914,
+    sack => 1910,
+);
+lock_hash(%GARDEN_CONTAINER_IDS);
+
 =head2 waste_check_staff_payment_permissions
 
 Staff take payments off-session, then enter an authorization code on our site.
@@ -111,6 +118,8 @@ sub waste_check_staff_payment_permissions {
 
 =item * 4 days before a new garden subscription starts if already have a container
 
+=item * We check the latest garden task line to see if the most recent subscription was for sacks
+
 =back
 
 =cut
@@ -126,6 +135,30 @@ sub garden_subscription_start_days {
     return $data->{current_bins} ? 4 : 10;
 }
 
+after waste_extra_service_info_all_results => sub {
+    my ($self, $property, $result) = @_;
+
+    foreach (@$result) {
+        my $service_id = $_->{ServiceId};
+        next unless $service_id == $SERVICE_IDS{garden};
+        my $servicetasks = Integrations::Echo::force_arrayref($_->{ServiceTasks}, 'ServiceTask');
+        my ($latest, $garden_sacks);
+        foreach (@$servicetasks) {
+            my $data = Integrations::Echo::force_arrayref($_->{ServiceTaskLines}, 'ServiceTaskLine');
+            foreach (@$data) {
+                my $start_date = construct_bin_date($_->{StartDate})->strftime("%F");
+                my $end_date = construct_bin_date($_->{EndDate})->strftime("%F");
+                next unless $_->{AssetTypeId} == $GARDEN_CONTAINER_IDS{sack};
+                next if $latest && $end_date le $latest;
+                $latest = $end_date;
+                $garden_sacks = 1;
+            }
+        }
+        if ($garden_sacks) {
+            $self->{c}->stash->{slwp_garden_sacks} = 1;
+        }
+    }
+};
 
 sub waste_munge_bin_services_open_requests {
     my ($self, $open_requests) = @_;
@@ -259,7 +292,7 @@ sub service_name_override {
     return $service_name_override{$service->{ServiceId}} // '';
 }
 
-sub _waste_containers_no_request { return {
+sub waste_containers_no_request { return {
     $CONTAINERS{refuse_bag} => 1,
     $CONTAINERS{recycling_blue_bag} => 1,
     $CONTAINERS{paper_bag} => 1,

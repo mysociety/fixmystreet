@@ -319,34 +319,6 @@ sub waste_extra_service_info_all_results {
 
     $property->{has_no_services} = scalar @$result == 0;
     $self->{c}->stash->{assisted_collection} = _is_assisted($result, $service_ids);
-
-    if ($self->moniker eq 'merton') {
-        # Merton lets everyone pick between bins and sacks
-        $self->{c}->stash->{slwp_garden_sacks} = 1;
-    }
-
-    # Check for latest garden task line to see if most recent subscription was for sacks
-    foreach (@$result) {
-        my $service_id = $_->{ServiceId};
-        next unless $service_id == $service_ids->{garden};
-        my $servicetasks = Integrations::Echo::force_arrayref($_->{ServiceTasks}, 'ServiceTask');
-        my ($latest, $garden_sacks);
-        foreach (@$servicetasks) {
-            my $data = Integrations::Echo::force_arrayref($_->{ServiceTaskLines}, 'ServiceTaskLine');
-            foreach (@$data) {
-                my $start_date = construct_bin_date($_->{StartDate})->strftime("%F");
-                my $end_date = construct_bin_date($_->{EndDate})->strftime("%F");
-                next unless $_->{AssetTypeId} == $GARDEN_CONTAINER_IDS{sack};
-                next unless !$latest || $end_date gt $latest;
-                $latest = $end_date;
-                $garden_sacks = 1;
-            }
-        }
-        if ($garden_sacks) {
-            $self->{c}->stash->{slwp_garden_sacks} = 1;
-        }
-    }
-
 }
 
 sub waste_extra_service_info {
@@ -388,7 +360,7 @@ sub waste_service_containers {
     # FAS cannot request containers - FD-5401
     return if ($self->moniker eq 'kingston' || $self->moniker eq 'sutton') && $self->{c}->stash->{fas_property};
 
-    my $waste_containers_no_request = $self->_waste_containers_no_request;
+    my $waste_containers_no_request = $self->waste_containers_no_request;
 
     my $unit = $service->{Service};
     my $service_name = $self->service_name_override($service);

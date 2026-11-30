@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /photo/
 Disallow: /report/new
+Disallow: /waste/*
 Crawl-delay: 3

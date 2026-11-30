@@ -140,6 +140,8 @@ sub waste_check_staff_payment_permissions {
 
 =item * Garden subscriptions are 5 bins maximum
 
+=item * Any property with a FAS refuse service can request sacks
+
 =back
 
 =cut
@@ -151,6 +153,15 @@ sub garden_collection_time { '6am' }
 sub waste_garden_allow_cancellation { 'staff' }
 
 sub waste_garden_maximum { 5 }
+
+before waste_extra_service_info => sub {
+    my ($self, $property, @rows) = @_;
+    foreach (@rows) {
+        if ($_->{ServiceId} == $SERVICE_IDS{fas_refuse}) {
+            $self->{c}->stash->{slwp_garden_sacks} = 1;
+        }
+    }
+};
 
 =head2 garden_subscription_start_days
 
@@ -329,7 +340,7 @@ sub service_name_override {
     return $service_name_override{$service->{ServiceId}} // '';
 }
 
-sub _waste_containers_no_request { return {
+sub waste_containers_no_request { return {
     $CONTAINERS{refuse_bag} => 1,
     $CONTAINERS{garden_sack} => 1,
 } }
