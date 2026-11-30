@@ -1671,4 +1671,6 @@ fixmystreet.highways_canals = {
     canals_somewhere_else: false,
 
     highways_asset_selected: false,
+
+    active_error_page: undefined,
 };
