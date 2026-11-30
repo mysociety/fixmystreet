@@ -88,6 +88,7 @@ my %GARDEN_CONTAINER_IDS = (
     bin240 => 1915,
     bin140 => 1914,
     sack => 1910,
+    bag => 1928, # Still in use in places?
 );
 lock_hash(%GARDEN_CONTAINER_IDS);
 
@@ -148,7 +149,7 @@ after waste_extra_service_info_all_results => sub {
             foreach (@$data) {
                 my $start_date = construct_bin_date($_->{StartDate})->strftime("%F");
                 my $end_date = construct_bin_date($_->{EndDate})->strftime("%F");
-                next unless $_->{AssetTypeId} == $GARDEN_CONTAINER_IDS{sack};
+                next unless $_->{AssetTypeId} == $GARDEN_CONTAINER_IDS{sack} || $_->{AssetTypeId} == $GARDEN_CONTAINER_IDS{bag};
                 next if $latest && $end_date le $latest;
                 $latest = $end_date;
                 $garden_sacks = 1;
