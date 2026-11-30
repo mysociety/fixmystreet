@@ -232,6 +232,15 @@ sub image_for_unit {
     return $images->{$container} || $images->{$service_id};
 }
 
+=item * All properties can request sacks
+
+=cut
+
+before waste_extra_service_info => sub {
+    my ($self, $property, @rows) = @_;
+    $self->{c}->stash->{slwp_garden_sacks} = 1;
+};
+
 sub garden_collection_time { '6:00am' }
 
 =head2 garden_subscription_start_days

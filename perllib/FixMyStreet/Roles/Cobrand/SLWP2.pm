@@ -325,16 +325,9 @@ sub waste_extra_service_info {
     my ($self, $property, @rows) = @_;
     my $service_ids = $SERVICE_IDS{$self->moniker};
 
-    if ($self->moniker eq 'merton') {
-        # Merton lets everyone pick between bins and sacks
-        $self->{c}->stash->{slwp_garden_sacks} = 1;
-    }
-
     foreach (@rows) {
         my $service_id = $_->{ServiceId};
-        if ($service_id == $service_ids->{fas_refuse}) {
-            $self->{c}->stash->{slwp_garden_sacks} = 1;
-        } elsif ($service_id == $service_ids->{domestic_refuse}) {
+        if ($service_id == $service_ids->{domestic_refuse}) {
             $property->{domestic_refuse_bin} = 1;
         }
         $self->{c}->stash->{communal_property} = 1 if $service_id == $service_ids->{communal_refuse} || $service_id == $service_ids->{communal_food} || $service_id == $service_ids->{communal_paper} || $service_id == $service_ids->{communal_mixed};
