@@ -1608,7 +1608,9 @@ $.extend(fixmystreet.set_up, {
 
     // XXX Is this still needed, should it be better done server side? Will need to spot multiple pages too
     var err = $('.form-error');
-    if (err.length) {
+
+    // Make sure error applies to 'user' page
+    if (err.length && err.parents('[data-page-name="user"]').length) {
         // Make sure report form is on 'user' page, so field with error is
         // visible
         fixmystreet.pageController.toPage('user');
