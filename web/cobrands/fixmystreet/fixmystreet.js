@@ -1614,6 +1614,7 @@ $.extend(fixmystreet.set_up, {
         // Make sure report form is on 'user' page, so field with error is
         // visible
         fixmystreet.pageController.toPage('user');
+        fixmystreet.highways_canals.active_error_page = 'user';
 
         if (err.closest(".js-new-report-sign-in-shown").length) {
             $('.js-new-report-user-shown').removeClass('hidden-js');

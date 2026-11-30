@@ -194,7 +194,14 @@ function non_highways_body_selected(highways_body_name) {
 function add_highways_warning(road_name, highways_body_name) {
     var $warning = $('<div class="box-warning" id="highways"><p>It looks like you clicked on the <strong>' + road_name + '</strong> which is managed by <strong>' + highways_body_name + '</strong>. ' +
         'Does your report concern something on this road, or somewhere else (e.g a road crossing it)?<p></div>');
-    var $page = $('<div data-page-name="nationalhighways" class="js-reporting-page js-reporting-page--active js-reporting-page--highways"></div>');
+
+    var $page;
+    if (fixmystreet.highways_canals.active_error_page) {
+        $page = $('<div data-page-name="nationalhighways" class="js-reporting-page js-reporting-page--highways"></div>');
+    } else {
+        $page = $('<div data-page-name="nationalhighways" class="js-reporting-page js-reporting-page--active js-reporting-page--highways"></div>');
+    }
+
     var $radios = $('<fiedset class="govuk-fieldset govuk-radios"></fieldset>');
 
     $('<div>')
@@ -241,7 +248,10 @@ function add_highways_warning(road_name, highways_body_name) {
     } else {
         $('.js-reporting-page').first().before($page);
     }
-    $page.nextAll('.js-reporting-page').removeClass('js-reporting-page--active');
+
+    if (!fixmystreet.highways_canals.active_error_page)
+        $page.nextAll('.js-reporting-page').removeClass('js-reporting-page--active');
+
     highways_body_selected(highways_body_name);
 }
 

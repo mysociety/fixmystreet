@@ -107,7 +107,13 @@ function add_canals_warning(canal_name) {
         'Does your report relate to an issue on or along the canal, or something else nearby?<p></div>'
     );
 
-    var $page = $('<div data-page-name="canalrivertrust" class="js-reporting-page js-reporting-page--active js-reporting-page--canals"></div>');
+    var $page;
+    if (fixmystreet.highways_canals.active_error_page) {
+        $page = $('<div data-page-name="canalrivertrust" class="js-reporting-page js-reporting-page--canals"></div>');
+    } else {
+        $page = $('<div data-page-name="canalrivertrust" class="js-reporting-page js-reporting-page--active js-reporting-page--canals"></div>');
+    }
+
     var $radios = $('<fieldset class="govuk-fieldset govuk-radios"></fieldset>');
 
     $('<div>')
@@ -152,7 +158,9 @@ function add_canals_warning(canal_name) {
     $page.append($button);
 
     $('.js-reporting-page').first().before($page);
-    $page.nextAll('.js-reporting-page').removeClass('js-reporting-page--active');
+
+    if (!fixmystreet.highways_canals.active_error_page)
+        $page.nextAll('.js-reporting-page').removeClass('js-reporting-page--active');
 }
 
 // Shows canal categories if 'On <canal>' selected (set in canal_selected()).
