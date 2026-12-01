@@ -168,6 +168,7 @@ my %GARDEN_CONTAINER_IDS = (
     bin240 => 1915,
     bin140 => 1914,
     sack => 1910,
+    bag => 1928, # Still in use?
 );
 lock_hash(%GARDEN_CONTAINER_IDS);
 
@@ -326,16 +327,9 @@ sub waste_extra_service_info {
     my ($self, $property, @rows) = @_;
     my $service_ids = $SERVICE_IDS{$self->moniker};
 
-    if ($self->moniker eq 'merton') {
-        # Merton lets everyone pick between bins and sacks
-        $self->{c}->stash->{slwp_garden_sacks} = 1;
-    }
-
     foreach (@rows) {
         my $service_id = $_->{ServiceId};
-        if ($service_id == $service_ids->{fas_refuse}) {
-            $self->{c}->stash->{slwp_garden_sacks} = 1;
-        } elsif ($service_id == $service_ids->{domestic_refuse}) {
+        if ($service_id == $service_ids->{domestic_refuse}) {
             $property->{domestic_refuse_bin} = 1;
         }
         $self->{c}->stash->{communal_property} = 1 if $service_id == $service_ids->{communal_refuse} || $service_id == $service_ids->{communal_food} || $service_id == $service_ids->{communal_paper} || $service_id == $service_ids->{communal_mixed};
@@ -533,7 +527,7 @@ sub garden_container_data_extract {
         $container_end_date = $end_date if $end_date lt $schedules->{end_date};
         my $asset_id = $_->{AssetTypeId};
         # Any sack ID should count here
-        if ($asset_id == $GARDEN_CONTAINER_IDS{sack}) {
+        if ($asset_id == $GARDEN_CONTAINER_IDS{sack} || $asset_id == $GARDEN_CONTAINER_IDS{bag}) {
             $garden_sacks = 1;
             $garden_bins = undef;
             $garden_cost += $costs->sacks_renewal(1, $schedules->{end_date}) / 100;

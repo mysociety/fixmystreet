@@ -270,6 +270,7 @@ FixMyStreet::override_config {
     $mech->create_problems_for_body(1, $body->id, 'Test', {
         category => 'Garden Subscription', cobrand => 'bexley',
         latitude => 51.408484, longitude => 0.074653, areas => '2494',
+        send_state => 'sent', whensent => \'current_timestamp',
         extra => { _fields => [
             { name => 'current_containers', value => 1 },
             { name => 'new_containers', value => 1 },
