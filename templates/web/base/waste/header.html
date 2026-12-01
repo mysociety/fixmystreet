@@ -13,8 +13,16 @@ IF NOT ajax_loading;
       # Bexley want external links to open in new tab
       SET external_new_tab = 'target="_blank"';
       extra_js.push(version('/cobrands/bexley/waste.js'));
+    ELSIF c.cobrand.moniker == 'peterborough';
+      extra_js.push(version('/cobrands/peterborough/waste.js'));
     END;
     INCLUDE header.html;
+ELSE
+%]
+<script nonce="[% csp_nonce %]">
+    document.title = '[% tprintf("%s :: ", title) IF title %][% tprintf("%s :: ", property.address) IF property %][% site_name %]';
+</script>
+[%
 END;
 ~%]
 

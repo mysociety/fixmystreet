@@ -1,4 +1,8 @@
 <title>
     [% "$title :: " | html IF title %]
+  [% IF property %]
+    [% tprintf('%s :: %s', property.address, site_name) %]
+  [% ELSE %]
     Report a problem
+  [% END %]
 </title>
