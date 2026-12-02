@@ -14,6 +14,7 @@ use FixMyStreet::PhotoStorage;
 use Utils;
 
 use FixMyStreet::Auth::GoogleAuth;
+use HTTP::Body;
 use Path::Tiny 'path';
 use Try::Tiny;
 use Text::CSV;
@@ -35,6 +36,9 @@ use Catalyst (
 extends 'Catalyst';
 
 our $VERSION = '0.01';
+
+# We hit the default 1,000 limit on the bulky items form
+$HTTP::Body::UrlEncoded::max_params = 5000;
 
 my $store = {         # Catalyst::Authentication::Store::DBIx::Class
     class => 'DBIx::Class',
