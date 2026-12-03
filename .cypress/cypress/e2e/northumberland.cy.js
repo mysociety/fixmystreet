@@ -28,7 +28,7 @@ describe('Abandoned vehicle behaviour', function() {
   it('No reg plate', function() {
     cy.get('.js-reporting-page--active').contains('No').click();
     cy.nextPageReporting();
-    cy.get('[name=question]').should('have.value', '');
+    cy.get('[name=registration]').should('have.value', 'Not known');
   });
 
   it('Said yes but no reg plate', function() {
@@ -53,6 +53,6 @@ describe('Abandoned vehicle behaviour', function() {
     cy.get('[name=dvla_reg]').type('B4D');
     cy.nextPageReporting();
     cy.wait('@dvla');
-    cy.get('[name=question]').invoke('val').should('include', 'B4D');
+    cy.get('[name=registration]').invoke('val').should('include', 'B4D');
   });
 });

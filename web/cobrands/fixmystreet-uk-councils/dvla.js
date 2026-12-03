@@ -34,14 +34,6 @@ const FIELDS = {
             'no': 'N'
         }
     },
-    'northumberland': {
-        'block': 'true',
-        'categories': [
-            'Vehicle abandoned on your property',
-            'Vehicle being repaired on road or pavement',
-        ],
-        'summary': 'question',
-    },
     'greenwich': {
         'block': true,
         'categories': [
@@ -66,6 +58,15 @@ const FIELDS = {
         'motStatus': 'vehicle_mot_status',
         'taxStatus': 'vehicle_tax_status',
         'trailer': ' If the vehicle is parked wrongly, you may be able to <a href="https://www.merton.gov.uk/streets-parking-transport/parking/report">report it as a parking offence</a>.'
+    },
+    'northumberland': {
+        'block': 'true',
+        'categories': [
+            'Vehicle abandoned on your property',
+            'Vehicle being repaired on road or pavement',
+            'Vehicle Parked in Contravention of Waiting Restrictions',
+        ],
+        'reg': 'registration',
     }
 };
 
@@ -266,13 +267,9 @@ function dvla_lookup(e) {
             const height = wrapper.getBoundingClientRect().height;
             document.querySelector('.js-reporting-page--active').style.paddingBottom = height + 'px';
         } else {
-            ['make', 'colour', 'reg', 'make_and_colour', 'summary', 'motStatus', 'taxStatus'].forEach(name => {
+            ['make', 'colour', 'reg', 'make_and_colour', 'motStatus', 'taxStatus', 'summary'].forEach(name => {
                 if (fields[name] && data[name]) {
-                    let field = document.querySelector('input[name*="' + fields[name] + '"]');
-                    if (field) {
-                        field.value = data[name];
-                    }
-                    field = document.querySelector('textarea[name*="' + fields[name] + '"]');
+                    let field = document.querySelector('input[name*="' + fields[name] + '"],textarea[name*="' + fields[name] + '"]');
                     if (field) {
                         field.value = data[name];
                     }
