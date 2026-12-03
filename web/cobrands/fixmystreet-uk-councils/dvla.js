@@ -58,6 +58,15 @@ const FIELDS = {
         'motStatus': 'vehicle_mot_status',
         'taxStatus': 'vehicle_tax_status',
         'trailer': ' If the vehicle is parked wrongly, you may be able to <a href="https://www.merton.gov.uk/streets-parking-transport/parking/report">report it as a parking offence</a>.'
+    },
+    'northumberland': {
+        'block': 'true',
+        'categories': [
+            'Vehicle abandoned on your property',
+            'Vehicle being repaired on road or pavement',
+            'Vehicle Parked in Contravention of Waiting Restrictions',
+        ],
+        'reg': 'registration',
     }
 };
 
@@ -143,7 +152,7 @@ function dvla_lookup(e) {
     const yesno = document.querySelector('input[name=dvla_reg_have]:checked');
 
     if (!yesno) return;
-    if (!yesno.value) {
+    if (!yesno.value && fields.reg) {
         const field = document.querySelector('input[name*="' + fields.reg + '"]');
         if (field) {
             field.value = 'Not known';
@@ -213,6 +222,7 @@ function dvla_lookup(e) {
         if (data.make) make_and_colour.push(data.make);
         if (data.colour) make_and_colour.push(data.colour);
         data.make_and_colour = make_and_colour.join(' / ');
+        data.summary = `registration: ${reg}, make: ${data.make}, colour: ${data.colour}`;
 
         const type = data.typeApproval || '';
         const wheelplan = data.wheelplan || '';
@@ -257,9 +267,9 @@ function dvla_lookup(e) {
             const height = wrapper.getBoundingClientRect().height;
             document.querySelector('.js-reporting-page--active').style.paddingBottom = height + 'px';
         } else {
-            ['make', 'colour', 'reg', 'make_and_colour', 'motStatus', 'taxStatus'].forEach(name => {
+            ['make', 'colour', 'reg', 'make_and_colour', 'motStatus', 'taxStatus', 'summary'].forEach(name => {
                 if (fields[name] && data[name]) {
-                    let field = document.querySelector('input[name*="' + fields[name] + '"]');
+                    let field = document.querySelector('input[name*="' + fields[name] + '"],textarea[name*="' + fields[name] + '"]');
                     if (field) {
                         field.value = data[name];
                     }
