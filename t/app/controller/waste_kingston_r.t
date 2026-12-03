@@ -979,7 +979,7 @@ FixMyStreet::override_config {
                         problem_id    => $mc_report->id,
                         text          => 'Completed collection',
                         confirmed     => DateTime->now,
-                        problem_state => 'fixed',
+                        problem_state => 'fixed - council',
                         anonymous     => 0,
                         mark_open     => 0,
                         mark_fixed    => 0,
