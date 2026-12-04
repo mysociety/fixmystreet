@@ -33,6 +33,28 @@ OpenLayers.Protocol.ArcgisHTTP = OpenLayers.Class(OpenLayers.Protocol.HTTP, {
     CLASS_NAME: "OpenLayers.Protocol.ArcgisHTTP"
 });
 
+/* Aberdeenshire */
+
+fixmystreet.assets.aberdeenshire = {};
+
+fixmystreet.assets.aberdeenshire.grit_bin_asset_found = function(asset) {
+    if (asset.attributes.feature_type_code === "GRCB") {
+        var message = "<p>Thank you for contacting us regarding a grit bin.</p> <p>We have reviewed the location provided and can confirm that this grit bin is managed by a local community organisation rather than Aberdeenshire Council.</p>";
+        if (asset.attributes.org) {
+            message += "<p>The organisation responsible for this grit bin can be contacted at <strong>" + asset.attributes.org + "</strong>";
+            if (asset.attributes.email) {
+                message += ', email <a href="mailto:' + asset.attributes.email + '">' + asset.attributes.email + '</a>';
+            }
+            message += ".</p>";
+        }
+        message += "<p>Any requests relating to the replenishment, maintenance, repair or replacement of this grit bin should be directed to them.</p> <p>Thank you for taking the time to report this matter.</p>";
+        asset.layer.fixmystreet.no_asset_message = message;
+        fixmystreet.message_controller.asset_not_found.call(this);
+    } else {
+        fixmystreet.message_controller.asset_found.call(this);
+    }
+};
+
 /* Bath & NE Somerset */
 
 fixmystreet.assets.banes = {};
