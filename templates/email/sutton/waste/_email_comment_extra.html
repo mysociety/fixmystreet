@@ -1,4 +1,4 @@
-[% IF report.category == 'Report missed collection' AND (update.item_problem_state == 'closed' OR update.item_problem_state == 'unable to fix' OR update.item_problem_state == 'fixed') %]
+[% IF (report.category == 'Report missed collection' OR report.category == 'Request new container') AND (update.item_problem_state == 'closed' OR update.item_problem_state == 'unable to fix' OR update.item_problem_state == 'fixed - council') %]
     [%
       service_id = report.get_extra_field_value('service_id');
       cfg = cobrand.feature('echo');
@@ -9,6 +9,10 @@
       END;
     %]
     <p>
-      <a href="[% cobrand.base_url %]/waste/[% report.get_extra_field_value('property_id') %]/enquiry?template=problem&service_id=[% service_id %][% IF original_booking_id %]&original_booking_event=[% original_booking_id %][% END %]">Report a problem with this missed collection</a>
+      <a href="[% cobrand.base_url %]/waste/[% report.get_extra_field_value('property_id') %]/enquiry?template=problem&service_id=[% service_id %][% IF original_booking_id %]&original_booking_event=[% original_booking_id %][% END %]">Report a problem with this
+        [%~ IF report.category == 'Report missed collection' %] missed collection
+        [%~ ELSIF report.category == 'Request new container' %] container request
+        [%~ END ~%]
+      </a>
     </p>
 [% END %]

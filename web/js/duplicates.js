@@ -76,7 +76,7 @@
                 .addClass("item-list__item--selected");
         }
 
-        $("#js-duplicate-reports ul").empty().prepend( $reports );
+        $("#js-duplicate-reports ul.item-list").empty().prepend( $reports );
         fixmystreet.set_up.fancybox_images();
 
         $('#js-duplicate-reports').removeClass('js-reporting-page--skip');

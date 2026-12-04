@@ -1339,13 +1339,12 @@ FixMyStreet::override_config {
         $comment->confirmed( DateTime->now ); # - DateTime::Duration->new( minutes => 15 ) );
         $comment->update;
 
-        my $email;
         set_fixed_time('2022-09-11T18:01:00Z');
         subtest 'Open collection dispute from email' => sub {
             $mech->clear_emails_ok;
             FixMyStreet::Script::Alerts::send_updates();
             $mech->email_count_is(1);
-            $email = $mech->get_email;
+            my $email = $mech->get_email;
             my $email_text = $mech->get_text_body_from_email($email);
             my $email_html = $mech->get_html_body_from_email($email);
             like $email_text, qr/Contaminated builder waste/, 'Reason pulled from comment';
@@ -1659,10 +1658,37 @@ FixMyStreet::override_config {
             Guid => 'container-request-event-guid',
         };
         my ($container_report) = $mech->create_problems_for_body(1, $body->id, 'Container request', {
+            category => 'Request new container',
+            state => 'fixed - council',
             cobrand => 'sutton',
             external_id => 'container-request-event-guid',
             cobrand_data => 'waste',
+            extra => { _fields => [
+                { name => 'property_id', value => '12345' },
+            ] },
         });
+
+        FixMyStreet::DB->resultset('Alert')->create({
+            alert_type => 'new_updates',
+            parameter => $container_report->id,
+            user => $container_report->user,
+            confirmed => 1,
+            whensubscribed => DateTime->now(),
+            cobrand => 'sutton',
+        });
+
+        my $comment = FixMyStreet::DB->resultset('Comment')->create({
+            user          => $body_user,
+            problem_id    => $container_report->id,
+            text          => 'Delivered!',
+            confirmed     => \"current_timestamp - '15 minutes'::interval",
+            problem_state => 'fixed - council',
+            anonymous     => 0,
+            mark_open     => 0,
+            mark_fixed    => 0,
+            state         => 'confirmed',
+        });
+
         my $dispute_event = {
             Id => '112112323',
             ClientReference => 'LBS-890',
@@ -1679,6 +1705,20 @@ FixMyStreet::override_config {
         });
         $dispute_report->set_extra_fields({ name => 'container_request_guid', value => 'container-request-event-guid' });
         $dispute_report->update;
+
+        subtest 'Open delivery dispute from email' => sub {
+            $mech->clear_emails_ok;
+            FixMyStreet::Script::Alerts::send_updates();
+            $mech->email_count_is(1);
+            my $email = $mech->get_email;
+            my $email_text = $mech->get_text_body_from_email($email);
+            my $email_html = $mech->get_html_body_from_email($email);
+            like $email_text, qr/Delivered!/, 'Reason pulled from comment';
+            like $email_text, qr/report a problem with this container request/, 'Report a problem text in text email';
+            like $email_html, qr/Delivered!/, 'Reason pulled from comment';
+            like $email_html, qr/Report a problem with this container request/, 'Report a problem text in html email';
+            like $email_html, qr{waste/12345/enquiry}, 'HTML alert contains report link';
+        };
 
         $e->mock('GetEventsForObject', sub { [ $container_request_event, $dispute_event ] });
 

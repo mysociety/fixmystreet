@@ -1,4 +1,7 @@
-[% IF report.category == 'Report missed collection' AND (row.item_problem_state == 'closed' OR row.item_problem_state == 'unable to fix' OR row.item_problem_state == 'fixed') %]
+[% IF (report.category == 'Report missed collection' OR report.category == 'Request new container') AND (row.item_problem_state == 'closed' OR row.item_problem_state == 'unable to fix' OR row.item_problem_state == 'fixed - council') %]
 
-To report a problem with this missed collection visit your bin page
+To report a problem with this
+[%~ IF report.category == 'Report missed collection' %] missed collection
+[%~ ELSIF report.category == 'Request new container' %] container request
+[%~ END %] visit your bin page
 [% END %]
