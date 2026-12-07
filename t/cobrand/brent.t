@@ -612,6 +612,16 @@ subtest 'Only Aurora updates with text are sent' => sub {
             $problem->comments->delete;
             $problem->delete;
         }
+
+        my ($problem) = $mech->create_problems_for_body(1, $brent->id, 'Title', {
+            areas => ",2488,", category => 'Gully - Blocked (Flooded)', cobrand => 'brent',
+            external_id => 'Symology-123',
+        });
+        my $update = $mech->create_comment_for_problem($problem, $problem->user, 'Name', 'Some text', 0, 'confirmed', 'confirmed');
+        is $cobrand->should_skip_sending_update($update), 1,
+            'Update on report sent to Symology, now in an Aurora category';
+        $problem->comments->delete;
+        $problem->delete;
     };
 };
 

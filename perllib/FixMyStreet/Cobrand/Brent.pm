@@ -688,12 +688,15 @@ sub open311_munge_update_params {
 =head2 should_skip_sending_update
 
 Do not try and send updates to the ATAK or Symology backends, or updates
-with no text (e.g. only a state change) to Aurora.
+with no text (e.g. only a state change) to Aurora. Reports sent to Symology
+are checked by their external ID too, as their category may now be Aurora.
 
 =cut
 
 sub should_skip_sending_update {
     my ($self, $update) = @_;
+
+    return 1 if ($update->problem->external_id // '') =~ /^Symology-/;
 
     my $code = $update->problem->contact;
     return 1 unless $code; # No category found
