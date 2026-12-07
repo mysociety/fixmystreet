@@ -863,6 +863,8 @@ sub open311_extra_data_exclude {
 sub open311_pre_send {
     my ($self, $row, $open311) = @_;
     return 'SKIP' if $row->category eq 'Request new container' && $row->get_extra_field_value('request_referral');
+    # TODO Remove once Brent are ready to receive reports into Aurora
+    return 'DEFER:Aurora not yet live' if $row->contact->email =~ /^Aurora/;
 }
 
 =head2 open311_post_send
