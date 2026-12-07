@@ -37,8 +37,39 @@ OpenLayers.Protocol.ArcgisHTTP = OpenLayers.Class(OpenLayers.Protocol.HTTP, {
 
 fixmystreet.assets.aberdeenshire = {};
 
+function aberdeenshire_community_bin(f) {
+    return f && f.attributes && f.attributes.feature_type_code === "GRCB";
+}
+function aberdeenshire_bin(f) {
+    return !aberdeenshire_community_bin(f);
+}
+
+var aberdeenshire_bin_default_style = new OpenLayers.Style({
+    fillColor: "#868686",
+    fillOpacity: 0.6,
+    strokeColor: "#000000",
+    strokeOpacity: 0.8,
+    strokeWidth: 2,
+    pointRadius: 4
+});
+var aberdeenshire_rule_bin_owned = create_rule(aberdeenshire_bin, {
+    fillColor: "#FFFF00",
+    pointRadius: 6
+});
+var aberdeenshire_rule_bin_not_owned = create_rule(aberdeenshire_community_bin);
+aberdeenshire_bin_default_style.addRules([ aberdeenshire_rule_bin_owned, aberdeenshire_rule_bin_not_owned ]);
+
+fixmystreet.assets.aberdeenshire.gritbin_stylemap = new OpenLayers.StyleMap({
+    'default': aberdeenshire_bin_default_style,
+    'select': fixmystreet.assets.style_default_select,
+    'hover': new OpenLayers.Style({
+        pointRadius: 8,
+        cursor: 'pointer'
+    })
+});
+
 fixmystreet.assets.aberdeenshire.grit_bin_asset_found = function(asset) {
-    if (asset.attributes.feature_type_code === "GRCB") {
+    if (aberdeenshire_community_bin(asset)) {
         var message = "<p>Thank you for contacting us regarding a grit bin.</p> <p>We have reviewed the location provided and can confirm that this grit bin is managed by a local community organisation rather than Aberdeenshire Council.</p>";
         if (asset.attributes.org) {
             message += "<p>The organisation responsible for this grit bin can be contacted at <strong>" + asset.attributes.org + "</strong>";
