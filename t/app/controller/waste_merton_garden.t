@@ -561,7 +561,7 @@ FixMyStreet::override_config {
                 current_bins => 2,
                 bins_wanted => 1,
                 name => 'Test McTest',
-                email => 'test@example.net'
+                email => $user->email,
         } });
         $mech->content_contains('Test McTest');
         $mech->content_contains('£' . $cost_human);
@@ -925,7 +925,7 @@ FixMyStreet::override_config {
         $mech->submit_form_ok({ with_fields => {
             bins_wanted => 1,
             name => 'Test McTest',
-            email => 'test@example.net',
+            email => $user->email,
         } });
         $mech->content_contains('1 bin');
         $mech->content_contains($cost_human);
@@ -1341,25 +1341,8 @@ FixMyStreet::override_config {
         is $mech->uri->path, '/auth', 'have to be logged in to modify subscription';
         $mech->log_in_ok($user->email);
         $mech->get_ok('/waste/12345/garden_modify');
-        $mech->submit_form_ok({ with_fields => { task => 'modify' } });
-        $mech->submit_form_ok({ with_fields => { current_bins => 1, bins_wanted => 2 } });
-        $mech->content_contains($two_cost_human);
-        $mech->content_contains($total_human);
-        $mech->waste_submit_check({ with_fields => { tandc => 1 } });
-
-        is $sent_params->{items}[0]{amount}, $cost, 'correct amount used';
-        is $sent_params->{items}[1]{amount}, $delivery, 'correct amount used';
-
-        my ( $token, $new_report, $report_id ) = get_report_from_redirect( $sent_params->{returnUrl} );
-
-        check_amend_extra_data_pre_confirm($new_report);
-
-        $mech->get_ok("/waste/pay_complete/$report_id/$token");
-        check_extra_data_post_confirm($new_report);
-        $mech->content_like(qr#/waste/12345"[^>]*>Show upcoming#, "contains link to bin page");
+        $mech->content_contains('Only the user that originally subscribed to the garden waste collection service can modify or cancel it.');
     };
-
-    remove_test_subs( 0 );
 
     subtest 'cancel credit card sub with no record in waste' => sub {
         set_fixed_time('2021-03-09T17:00:00Z'); # After sample data collection

@@ -1335,6 +1335,12 @@ sub get_original_sub : Private {
 
     my $r = $c->stash->{orig_sub} = $p->first;
 
+    # Bexley has its own verification
+    if ($type eq 'user' && !$c->stash->{is_staff} && !$r && $c->cobrand->moniker ne 'bexley') {
+        $c->stash->{template} = 'waste/garden/error_not_subscriber.html';
+        $c->detach;
+    }
+
     $c->cobrand->call_hook(waste_check_existing_dd => $r)
         if $r && ($r->get_extra_field_value('payment_method') || '') eq 'direct_debit';
 }

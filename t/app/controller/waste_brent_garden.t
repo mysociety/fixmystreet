@@ -550,7 +550,7 @@ FixMyStreet::override_config {
         $mech->submit_form_ok({ with_fields => { container_choice => 'sack' } });
         $mech->submit_form_ok({ with_fields => {
             name => 'Test McTest',
-            email => 'test@example.net'
+            email => $user->email,
         } });
         $mech->content_contains('Test McTest');
         $mech->content_contains('£50.00');
@@ -580,6 +580,9 @@ FixMyStreet::override_config {
     subtest 'cancel garden service' => sub {
         $echo->mock('GetServiceUnitsForObject', \&garden_waste_one_bin);
         set_fixed_time('2021-03-09T17:00:00Z');
+        $mech->log_in_ok('otheruser@example.net');
+        $mech->get_ok('/waste/12345/garden_cancel');
+        $mech->content_contains('Only the user that originally subscribed to the garden waste collection service can modify or cancel it.');
         $mech->log_in_ok($user->email);
         $mech->get_ok('/waste/12345/garden_cancel');
         $mech->submit_form_ok({ with_fields => { confirm => 1 } });

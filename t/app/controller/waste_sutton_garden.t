@@ -525,7 +525,7 @@ FixMyStreet::override_config {
                 current_bins => 2,
                 bins_wanted => 1,
                 name => 'Test McTest',
-                email => 'test@example.net'
+                email => $user->email,
         } });
         $mech->content_contains('Test McTest');
         $mech->content_contains('£20.00');
@@ -821,7 +821,7 @@ FixMyStreet::override_config {
         $mech->content_contains('<span id="cost_pa">41.00');
         $mech->submit_form_ok({ with_fields => {
             name => 'Test McTest',
-            email => 'test@example.net'
+            email => $user->email,
         } });
         $mech->submit_form_ok({ with_fields => { tandc => 1 } });
 
@@ -1115,8 +1115,6 @@ FixMyStreet::override_config {
         $report->delete; # Otherwise next test sees this as latest
     };
 
-    # remove all reports
-    remove_test_subs( 0 );
     $echo->mock('GetServiceUnitsForObject', \&garden_waste_one_bin);
 
     subtest 'modify sub with no existing waste sub - credit card payment' => sub {
@@ -1124,6 +1122,9 @@ FixMyStreet::override_config {
         $mech->log_out_ok();
         $mech->get_ok('/waste/12345/garden_modify');
         is $mech->uri->path, '/auth', 'have to be logged in to modify subscription';
+        $mech->log_in_ok('otheruser@example.net');
+        $mech->get_ok('/waste/12345/garden_modify');
+        $mech->content_contains('Only the user that originally subscribed to the garden waste collection service can modify or cancel it.');
         $mech->log_in_ok($user->email);
         $mech->get_ok('/waste/12345/garden_modify');
         $mech->submit_form_ok({ with_fields => { current_bins => 1, bins_wanted => 2 } });

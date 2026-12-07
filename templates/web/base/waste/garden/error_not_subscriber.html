@@ -1,0 +1,11 @@
+[% BLOCK 'content' %]
+  <p>
+    Only the user that originally subscribed to the garden waste collection service can modify or cancel it.
+    If this is your subscription, please <a href="/auth/sign_out">sign out</a> and sign in with the email address you used originally.
+  </p>
+  <p>
+    <a href="/waste/[% property.id %]">Back to bin days</a>
+  </p>
+[% END %]
+
+[% INCLUDE 'waste/garden/property_page.html' %]
