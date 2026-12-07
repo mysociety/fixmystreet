@@ -380,6 +380,29 @@ subtest "Open311 attribute changes" => sub {
         $problem->delete;
     };
 
+    subtest 'Aurora reports are deferred' => sub {
+        my ($problem) = $mech->create_problems_for_body(1, $brent->id, 'Gully', {
+            areas => "2488", category => 'Gully - Blocked (Flooded)', cobrand => 'brent',
+        });
+
+        FixMyStreet::override_config {
+            ALLOWED_COBRANDS => 'brent',
+            MAPIT_URL        => 'http://mapit.uk/',
+            STAGING_FLAGS    => { send_reports => 1 },
+        }, sub {
+            FixMyStreet::Script::Reports::send();
+        };
+
+        $problem->discard_changes;
+        is $problem->send_state, 'unprocessed', 'Report not sent';
+        is $problem->send_fail_reason, 'Aurora not yet live', 'Deferral reason recorded';
+        $problem->delete;
+    };
+
+    # Let Aurora reports send for the following tests
+    my $pre_send_mock = Test::MockModule->new('FixMyStreet::Cobrand::Brent');
+    $pre_send_mock->mock('open311_pre_send', sub { return });
+
     subtest 'Aurora category' => sub {
         my ($problem) = $mech->create_problems_for_body(
             1,
@@ -473,6 +496,16 @@ subtest 'Only Aurora updates with text are sent' => sub {
             $problem->comments->delete;
             $problem->delete;
         }
+
+        my ($problem) = $mech->create_problems_for_body(1, $brent->id, 'Title', {
+            areas => ",2488,", category => 'Gully - Blocked (Flooded)', cobrand => 'brent',
+            external_id => 'Symology-123',
+        });
+        my $update = $mech->create_comment_for_problem($problem, $problem->user, 'Name', 'Some text', 0, 'confirmed', 'confirmed');
+        is $cobrand->should_skip_sending_update($update), 1,
+            'Update on report sent to Symology, now in an Aurora category';
+        $problem->comments->delete;
+        $problem->delete;
     };
 };
 

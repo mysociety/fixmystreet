@@ -229,7 +229,7 @@ sub image_for_unit {
         $SERVICE_IDS{garden} => svg_container_bin('Brown wheelie bin', 'wheelie', '#8B5E3D'),
         $SERVICE_IDS{communal_food} => svg_container_bin('Brown wheelie bin', 'wheelie', '#8B5E3D'),
         $SERVICE_IDS{communal_mixed} => svg_container_bin('Green communal bin', 'communal', '#41B28A'),
-        $SERVICE_IDS{fas_food} => { src => "$base/caddy-brown-small", alt => 'Small brown caddy' },
+        $SERVICE_IDS{fas_food} => { src => "$base/street-red-food", alt => 'Street communal food waste bin' },
         bulky => "$base/bulky-black",
     };
     return $images->{$container} || $images->{$service_id};

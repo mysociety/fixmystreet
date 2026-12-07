@@ -689,12 +689,15 @@ sub open311_munge_update_params {
 =head2 should_skip_sending_update
 
 Do not try and send updates to the ATAK or Symology backends, or updates
-with no text (e.g. only a state change) to Aurora.
+with no text (e.g. only a state change) to Aurora. Reports sent to Symology
+are checked by their external ID too, as their category may now be Aurora.
 
 =cut
 
 sub should_skip_sending_update {
     my ($self, $update) = @_;
+
+    return 1 if ($update->problem->external_id // '') =~ /^Symology-/;
 
     my $code = $update->problem->contact;
     return 1 unless $code; # No category found
@@ -864,6 +867,8 @@ sub open311_extra_data_exclude {
 sub open311_pre_send {
     my ($self, $row, $open311) = @_;
     return 'SKIP' if $row->category eq 'Request new container' && $row->get_extra_field_value('request_referral');
+    # TODO Remove once Brent are ready to receive reports into Aurora
+    return 'DEFER:Aurora not yet live' if $row->contact->email =~ /^Aurora/;
 }
 
 =head2 open311_post_send
