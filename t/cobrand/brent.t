@@ -504,7 +504,7 @@ subtest "Open311 attribute changes" => sub {
         FixMyStreet::override_config {
             ALLOWED_COBRANDS => 'brent',
             MAPIT_URL        => 'http://mapit.uk/',
-            STAGING_FLAGS    => { send_reports => 1 },
+            STAGING_SITE     => 0,
         }, sub {
             FixMyStreet::Script::Reports::send();
         };
