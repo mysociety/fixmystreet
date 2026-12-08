@@ -15,6 +15,7 @@ package main;
 
 use CGI::Simple;
 use Path::Tiny;
+use Test::MockModule;
 use Test::Warn;
 use FixMyStreet::Script::Reports;
 use FixMyStreet::TestMech;
@@ -185,6 +186,32 @@ subtest 'test handles bad category', sub {
     $bad_category_report->discard_changes;
     ok !$bad_category_report->whensent, 'Report not marked as sent';
     like $bad_category_report->send_fail_reason, qr/Category Flytipping does not exist for body/, 'failure message set';
+};
+
+subtest 'deferred report does not save fields added for sending', sub {
+    my ($deferred_report) = $mech->create_problems_for_body( 1, $body->id, 'Test', {
+        cobrand => 'tester',
+        category => 'Potholes',
+        user => $user,
+    });
+    my $fields = $deferred_report->get_extra_fields;
+
+    my $tester_mock = Test::MockModule->new('FixMyStreet::Cobrand::Tester', no_auto => 1);
+    $tester_mock->mock('open311_pre_send', sub { 'DEFER:Not yet' });
+
+    FixMyStreet::override_config {
+        STAGING_FLAGS => { send_reports => 1 },
+        ALLOWED_COBRANDS => [ 'tester' ],
+        MAPIT_URL => 'http://mapit.uk/',
+    }, sub {
+        FixMyStreet::Script::Reports::send();
+        FixMyStreet::Script::Reports::send(0, 0, 1); # Retry straight away
+    };
+    $deferred_report->discard_changes;
+    ok !$deferred_report->whensent, 'Report not marked as sent';
+    is $deferred_report->send_fail_reason, 'Not yet', 'Deferral reason recorded';
+    is_deeply $deferred_report->get_extra_fields, $fields, 'Open311 fields not saved to report';
+    $deferred_report->delete;
 };
 
 my $hounslow = $mech->create_body_ok( 2483, 'Hounslow Highways', { cobrand => 'hounslow' });
