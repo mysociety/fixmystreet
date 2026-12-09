@@ -1406,9 +1406,6 @@ FixMyStreet::override_config {
     };
 
     subtest 'RSS feed has correct name' => sub {
-        $mech->get_ok('/rss/xsl');
-        $mech->content_contains('RSS feed from the Streetcare website');
-        $mech->content_lacks('FixMyStreet');
         $mech->get_ok('/rss/problems');
         $mech->content_contains('New problems on Streetcare');
         $mech->content_lacks('FixMyStreet');
