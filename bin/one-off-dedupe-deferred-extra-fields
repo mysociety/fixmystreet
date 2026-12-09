@@ -1,0 +1,56 @@
+#!/usr/bin/env perl
+
+# Deferred reports had the fields added for sending saved on each attempt.
+# This removes the duplicates. Dry run unless --commit is given.
+
+use strict;
+use warnings;
+use v5.14;
+
+BEGIN {
+    use File::Basename qw(dirname);
+    use File::Spec;
+    my $d = dirname(File::Spec->rel2abs($0));
+    require "$d/../setenv.pl";
+}
+
+use Getopt::Long::Descriptive;
+use FixMyStreet::DB;
+
+my ($opts, $usage) = describe_options(
+    '%c %o',
+    ['commit', 'actually update reports, rather than a dry run'],
+    ['help|h', 'print usage message and exit'],
+);
+print($usage->text), exit if $opts->help;
+
+# The reasons given by cobrands that defer sending
+my @reasons = ('Aurora not yet live', 'GIS service unavailable');
+
+my $problems = FixMyStreet::DB->resultset('Problem');
+my @ids = $problems->search({
+    send_fail_reason => { -in => \@reasons },
+})->get_column('id')->all;
+
+my $db = FixMyStreet::DB->schema->storage;
+my ($updated, $removed) = (0, 0);
+foreach my $id (@ids) {
+    $db->txn_do(sub {
+        my $problem = $problems->search({ id => $id }, { for => \'UPDATE' })->single or return;
+        my $fields = $problem->get_extra_fields;
+        my %seen;
+        my @deduped = grep { !$seen{$_->{name}}++ } @$fields;
+        return if @deduped == @$fields;
+
+        $updated++;
+        $removed += @$fields - @deduped;
+        if ($opts->commit) {
+            $problem->set_extra_fields(@deduped);
+            $problem->update;
+        }
+    });
+}
+
+say "Checked " . @ids . " deferred reports";
+say(($opts->commit ? 'Updated' : 'Would update') . " $updated, removing $removed duplicate fields");
+say 'Dry run: use --commit to update reports' unless $opts->commit;

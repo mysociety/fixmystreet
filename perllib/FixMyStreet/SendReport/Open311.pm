@@ -79,6 +79,8 @@ sub send {
     my $pre_send = $cobrand->call_hook(open311_pre_send => $row, $open311);
     my $skip = $pre_send && $pre_send eq 'SKIP';
     if ($pre_send && $pre_send =~ /^DEFER(?::(.+))?$/) {
+        # Don't let the failure update save the fields added for sending
+        $row->discard_changes;
         $self->error($1 // 'Send deferred');
         return;
     }
