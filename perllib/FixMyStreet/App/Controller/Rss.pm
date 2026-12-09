@@ -167,7 +167,7 @@ sub generate : Private {
     $c->stash->{rss} = new XML::RSS(
         version       => '2.0',
         encoding      => 'UTF-8',
-        stylesheet    => '/rss/xsl',
+        stylesheet    => FixMyStreet::App::View::Web->version($c, '/cobrands/' . $c->cobrand->asset_moniker . '/base.css'),
         encode_output => undef
     );
     $c->stash->{rss}->add_module(
@@ -193,6 +193,8 @@ sub generate : Private {
     $c->forward( 'add_parameters' );
 
     my $out = $c->stash->{rss}->as_string;
+    $out =~ s/xsl/css/; # XML::RSS creates XSL entry by default
+    $out =~ s{<channel>}{<channel>\n<script xmlns="http://www.w3.org/1999/xhtml" src="/cobrands/fixmystreet/rss.js"></script>};
     $c->response->header('Content-Type' => 'application/xml; charset=utf-8');
     $c->response->header('Access-Control-Allow-Origin' => '*');
     $c->response->body( $out );
@@ -376,20 +378,6 @@ sub redirect_lat_lon : Private {
     my $state_qs = '';
     $state_qs    = $c->stash->{state_qs} if $c->stash->{state_qs};
     $c->res->redirect( "/rss/l/$lat,$lon" . $distance_str . $state_qs );
-}
-
-sub xsl : Path {
-    my ($self, $c) = @_;
-
-    my @include_path = @{ $c->cobrand->path_to_email_templates($c->stash->{lang_code}) };
-    my $vars = {
-        %{ $c->stash },
-        additional_template_paths => \@include_path,
-    };
-    my $body = $c->view('Email')->render($c, 'xsl.xsl', $vars);
-
-    $c->response->header('Content-Type' => 'text/xml; charset=utf-8');
-    $c->response->body($body);
 }
 
 =head1 AUTHOR
