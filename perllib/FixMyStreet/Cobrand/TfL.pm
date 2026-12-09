@@ -731,6 +731,13 @@ around 'munge_sendreport_params' => sub {
         my $emergency = $row->get_extra_metadata('emergency') || '';
         if ($emergency eq 'Yes') {
             $params->{Importance} = 'High';
+            my $site_id = $row->get_extra_metadata('asset_site_id') || '';
+            if ($site_id =~ /^13\//) {
+                my $addresses = $self->feature('open311_email') || {};
+                if (my $email = $addresses->{tsso_waltham}) {
+                    push @{$params->{To}}, $email;
+                }
+            }
         }
     }
 
