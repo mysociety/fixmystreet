@@ -863,26 +863,33 @@ sub nearby_distances {
 =head2 _post_report_sent_close
 
 Helper function to mark a report as closed when it's sent, including an update.
+Can be passed a ResponseTemplate object, or a template file path.
 
 =cut
 
 sub _post_report_sent_close {
     my ($self, $problem, $template) = @_;
 
-    my @include_path = @{ $self->path_to_web_templates };
-    push @include_path, FixMyStreet->path_to( 'templates', 'web', 'default' );
-    my $tt = FixMyStreet::Template->new({
-        INCLUDE_PATH => \@include_path,
-        disable_autoescape => 1,
-    });
-    my $text;
-    $tt->process($template, {}, \$text);
+    my ($text, $email_text);
+    if (ref $template) {
+        $text = $template->text;
+        $email_text = $template->email_text;
+    } elsif ($template) {
+        my @include_path = @{ $self->path_to_web_templates };
+        push @include_path, FixMyStreet->path_to( 'templates', 'web', 'default' );
+        my $tt = FixMyStreet::Template->new({
+            INCLUDE_PATH => \@include_path,
+            disable_autoescape => 1,
+        });
+        $tt->process($template, {}, \$text);
+    }
 
     $problem->update({
         state => 'closed'
     });
     $problem->add_to_comments({
-        text => $text,
+        text => $text || '',
+        private_email_text => $email_text,
         user => $self->body->comment_user,
         problem_state => 'closed',
         cobrand => $problem->cobrand,

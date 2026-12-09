@@ -77,6 +77,8 @@ my $flytipping = $mech->create_contact_ok(email => 'FLY', body_id => $peterborou
 });
 $mech->create_contact_ok(email => 'Bartec-Sharps', body_id => $peterborough->id, category => 'Sharps');
 $mech->create_contact_ok(email => 'Bartec-Graffiti', body_id => $peterborough->id, category => 'Non offensive graffiti');
+$mech->create_contact_ok(email => 'loc@example.org', body_id => $peterborough->id, category => 'Encampment location', send_method => 'Email');
+
 my $user = $mech->create_user_ok('peterborough@example.org', name => 'Council User', from_body => $peterborough);
 $peterborough->update( { comment_user_id => $user->id } );
 
@@ -328,6 +330,10 @@ for my $test (
             my $cobrand = FixMyStreet::Cobrand::Peterborough->new;
             my $sender = $cobrand->get_body_sender($peterborough, $p);
             is $sender->{method}, $test->{method}, "correct body sender set";
+
+            $p->update({ category => 'Encampment location' });
+            $sender = $cobrand->get_body_sender($peterborough, $p);
+            is $sender->{method}, "Email", "always sent as normal";
 
             $p->update({ send_state => 'sent' });
         };
@@ -722,6 +728,51 @@ subtest "sharps report also emailed" => sub {
 
         my $email = $mech->get_email;
         is $email->header('To'), 'sharps@example.org, sharps2@example.org';
+    };
+};
+
+subtest "auto close report is sent and closed with correct template" => sub {
+    FixMyStreet::override_config {
+        STAGING_FLAGS => { send_reports => 1 },
+        MAPIT_URL => 'http://mapit.uk/',
+        ALLOWED_COBRANDS => 'peterborough',
+    }, sub {
+        $mech->clear_emails_ok;
+
+        foreach (qw(Public Private)) {
+            $peterborough->response_templates->create({
+                title => $_,
+                text => "$_ land response",
+                external_status_code => $_,
+                state => '',
+                auto_response => 1,
+            });
+        }
+
+        my ($p) = $mech->create_problems_for_body(1, $peterborough->id, 'Title', {
+            cobrand => 'peterborough', category => 'Encampment location',
+            latitude => 52.5408, longitude => 0.2505, areas => ',2566,',
+        });
+
+        FixMyStreet::Script::Reports::send();
+        $p->discard_changes;
+        is $p->send_state, 'sent';
+        is $p->state, 'closed';
+        is $p->get_extra_metadata('sent_to')->[0], 'loc@example.org';
+        is $p->comments->count, 1, 'comment added';
+        is $p->comments->first->text, 'Public land response';
+
+        # Switch to non-council land
+        $p->update({ latitude => 52.5508, send_state => 'unprocessed', state => 'confirmed' });
+        $p->comments->delete;
+
+        FixMyStreet::Script::Reports::send();
+        $p->discard_changes;
+        is $p->send_state, 'sent';
+        is $p->state, 'closed';
+        is $p->get_extra_metadata('sent_to')->[0], 'loc@example.org';
+        is $p->comments->count, 1, 'comment added';
+        is $p->comments->first->text, 'Private land response';
     };
 };
 

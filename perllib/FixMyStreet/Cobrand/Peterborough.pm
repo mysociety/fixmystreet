@@ -202,13 +202,14 @@ around 'open311_config' => sub {
 sub get_body_sender {
     my ($self, $body, $problem) = @_;
     my %flytipping_cats = map { $_ => 1 } @{ $self->_flytipping_categories };
+    my %auto_close_cats = map { $_ => 1 } @{ $self->_auto_close_categories };
 
     my ($x, $y) = Utils::convert_latlon_to_en(
         $problem->latitude,
         $problem->longitude,
         'G'
     );
-    if ( $flytipping_cats{ $problem->category } ) {
+    if ( $flytipping_cats{ $problem->category } || $auto_close_cats{$problem->category} ) {
         # look for land belonging to the council
         my $features = $self->_fetch_features(
             {
@@ -265,6 +266,15 @@ sub get_body_sender {
 
         if ($self->{_fetch_features_failed}) {
             return { method => 'Noop' }; # Skip until GIS is working
+        }
+
+        if ($auto_close_cats{$problem->category}) {
+            if ( $features && scalar @$features ) {
+                $self->{cache_land_type} = 'Public';
+            } else {
+                $self->{cache_land_type} = 'Private';
+            }
+            return $self->SUPER::get_body_sender($body, $problem);
         }
 
         # is on land that is handled by bartec so send
@@ -433,6 +443,12 @@ sub post_report_sent {
         $template = 'report/new/graffiti_text.html' if $problem->category =~ /graffiti/i;
         $self->_post_report_sent_close($problem, $template);
     }
+
+    if (my $type = $self->{cache_land_type}) {
+        my $body = (values %{$problem->bodies})[0];
+        my $template = $problem->response_template_for($body, $problem->state, $problem->state, $type);
+        $self->_post_report_sent_close($problem, $template);
+    }
 }
 
 sub _fetch_features_url {
@@ -542,6 +558,10 @@ sub _flytipping_categories { [
     "Non offensive graffiti",
     "Offensive graffiti",
     "Offensive graffiti - STAFF ONLY",
+] }
+
+sub _auto_close_categories { [
+    "Encampment location",
 ] }
 
 # We can resend reports upon category change
