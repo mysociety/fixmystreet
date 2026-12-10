@@ -55,10 +55,10 @@ sub send {
 
     $handle->close;
     my $email_message = $args->{subject} . "\n\n" . $args->{message_body};
-    my $headers = { 'To' => $args->{send_to}, 'From' => 'fms-DO-NOT-REPLY@fixmystreet.com', '_body_' => "Subject: " . $email_message, '_attachments_' => [{
+    my $headers = { 'To' => $args->{send_to}, 'From' => FixMyStreet->config('DO_NOT_REPLY_EMAIL'), '_body_' => "Subject: " . $email_message, '_attachments_' => [{
         body => $data,
         attributes => {
-            filename => 'Report Comments.csv',
+            filename => 'Report_Comments.csv',
             content_type => 'text/csv',
             encoding => 'base64',
             name => 'Report Comments.csv',

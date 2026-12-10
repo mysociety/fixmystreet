@@ -1,8 +1,7 @@
 #!/usr/bin/env perl
 
-use strict;
 use warnings;
-require 5.8.0;
+require 5.14.0;
 
 =head DESCRIPTION
 

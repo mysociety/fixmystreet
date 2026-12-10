@@ -2213,7 +2213,7 @@ sub _trigger_sending_report {
     });
     my $email = $mech->get_email;
     is $email->header('Subject'), 'Your Report', 'Subject set correctly';
-    is $email->header('From'), 'fms-DO-NOT-REPLY@fixmystreet.com', 'Sets the from';
+    is $email->header('From'), 'do-not-reply@example.org', 'Sets the from';
     is $email->header('To'), 'test@localhost.com', 'Sets the to';
     my @parts = $email->subparts;
     return decode_base64($parts[1]->body_raw);
