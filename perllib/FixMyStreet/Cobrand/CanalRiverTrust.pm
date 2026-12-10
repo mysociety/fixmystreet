@@ -34,7 +34,6 @@ sub all_reports_single_body { { name => 'Canal & River Trust' } }
 
 sub cut_off_date { '' }
 sub problems_restriction { FixMyStreet::Cobrand::UKCouncils::problems_restriction($_[0], $_[1]) }
-sub problems_on_map_restriction { $_[0]->problems_restriction($_[1]) }
 sub problems_sql_restriction { FixMyStreet::Cobrand::UKCouncils::problems_sql_restriction($_[0], $_[1]) }
 sub users_restriction { FixMyStreet::Cobrand::UKCouncils::users_restriction($_[0], $_[1]) }
 sub updates_restriction { FixMyStreet::Cobrand::UKCouncils::updates_restriction($_[0], $_[1]) }
@@ -51,6 +50,18 @@ sub example_places { ['Little Venice', 'Wincham', 'SK6 8HU'] }
 sub admin_user_domain { 'canalrivertrust.org.uk' }
 sub abuse_reports_only { 1 }
 sub contact_extra_fields { [ 'display_name' ] }
+
+=item * Duplicate reports are hidden on the /around map
+
+=cut
+
+sub problems_on_map_restriction {
+    my ( $self, $rs ) = @_;
+    my $table = ref $rs eq 'FixMyStreet::DB::ResultSet::Nearby' ? 'problem' : 'me';
+    return $rs->search({
+        "$table.state" => { '!=', 'duplicate' },
+    });
+}
 
 =item * We do not send questionnaires.
 
