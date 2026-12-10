@@ -1,27 +1,23 @@
 package FixMyStreet::Script::CommentsOnReports;
 
+use v5.14;
 use Path::Tiny;
-use strict;
 use warnings;
 use FixMyStreet::DB;
 use DateTime;
 use FixMyStreet::Email;
+use IO::String;
 
 sub send {
     my $args = shift;
 
-    my $dir = $args->{dir};
-    my $file_name = $args->{file};
-    my $file = path($dir)->child($file_name);
-
     my $body = FixMyStreet::DB->resultset("Body")->search({ name => $args->{council_name} })->first;
+    die 'No body named ' . $args->{council_name} . ' found' unless $body;
 
     my $parser = FixMyStreet::DB->schema->storage->datetime_parser;
     my $start = $parser->format_datetime(DateTime->today);
-    my $end = $parser->format_datetime(DateTime->today->subtract( days => 8));
-
+    my $end = $parser->format_datetime(DateTime->today->subtract( days => 7));
     my $params = {
-                  'me.bodies_str' => $body->id,
                   'me.cobrand_data' => '',
                   'comments.text' => { '!=' => '' },
                   'comments.state' => 'confirmed',
@@ -30,14 +26,16 @@ sub send {
                             '-not' => { 'comments.extra' => { '\?' => 'is_body_user'} },
                            ],
                   '-and' => [
-                          'comments.confirmed' => { '<' => $start },
-                          'comments.confirmed' => { '>' => $end },
+                          'comments.created' => { '<' => $start },
+                          'comments.created' => { '>' => $end },
                          ],
                  };
 
-    my $rs = FixMyStreet::DB->resultset("Problem")->search( $params, { prefetch => 'comments' } );
+    my $rs = FixMyStreet::DB->resultset("Problem")->to_body($body->id)->search( $params, { prefetch => 'comments' } );
 
-    my $handle = $file->openw_utf8;
+    my $data = '';
+    my $handle = IO::String->new($data);
+    binmode $handle, ":encoding(UTF-8)";
     my $csv = Text::CSV->new({ binary => 1, eol => "\n" });
     $csv->print($handle, [ 'URL', 'Category', 'Current report state', 'Commenter name', 'Comment Confirmed', 'Comment text']);
 
@@ -56,20 +54,18 @@ sub send {
     };
 
     $handle->close;
-    my $data = path($dir, $file_name)->slurp_raw;
     my $email_message = $args->{subject} . "\n\n" . $args->{message_body};
-    my $headers = { 'To' => $args->{send_to}, 'From' => $args->{send_from}, '_body_' => "Subject: " . $email_message, '_attachments_' => [{
+    my $headers = { 'To' => $args->{send_to}, 'From' => 'fms-DO-NOT-REPLY@fixmystreet.com', '_body_' => "Subject: " . $email_message, '_attachments_' => [{
         body => $data,
         attributes => {
-            filename => $file_name,
+            filename => 'Report Comments.csv',
             content_type => 'text/csv',
             encoding => 'base64',
-            name => $file_name,
+            name => 'Report Comments.csv',
         }}]};
 
     my $email = FixMyStreet::Email::construct_email($headers);
     my $result = FixMyStreet::Email::Sender->try_to_send($email);
-    $file->remove;
 }
 
 1;

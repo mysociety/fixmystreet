@@ -9,6 +9,7 @@ use Test::Output;
 use FixMyStreet::Script::CommentsOnReports;
 use MIME::Base64;
 use DateTime;
+use Test::Exception;
 
 my $mech = FixMyStreet::TestMech->new;
 
@@ -2128,30 +2129,42 @@ subtest 'Email csv file of comments on reports' => sub {
     my $date;
     my ($comment) = $mech->create_comment_for_problem($problem, $user1, 'User Name', 'Never mind', 'f', 'confirmed');
     $comment->discard_changes;
+    dies_ok { FixMyStreet::Script::CommentsOnReports::send({
+       council_name => 'Bren Council',
+       send_to => 'test@localhost.com',
+       subject => 'Your Report',
+       message_body => "Report attached to email"
+    })};
 
-    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment confirmed today doesn't show";
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment created today doesn't show";
 
     $date = &_csv_reporting_update_date(1, $comment);
+
     like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
 https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Never mind"$/, "Comment confirmed yesterday shows";
 
     $date = &_csv_reporting_update_date(8, $comment);
-    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment confirmed 8 days ago doesn't show";
+
+    like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Comment created 8 days ago doesn't show";
 
     $date = &_csv_reporting_update_date(7, $comment);
+
     like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
-https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Never mind"$/, "Comment confirmed 7 days ago shows";
+https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Never mind"$/, "Comment created 7 days ago shows";
 
     $comment->set_extra_metadata(is_body_user => $comment_user->id);
     $comment->update;
     like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"$/, "Body user comment doesn't show";
 
     $date = &_csv_reporting_update_date(1, $comment);
-    my ($comment2) = $mech->create_comment_for_problem($problem, $user1, 'User Name', 'Comment 2', 'f', 'confirmed', undef, { confirmed => $date });
-    my ($comment3) = $mech->create_comment_for_problem($problem, $user1, 'User Name', 'Comment 3', 'f', 'confirmed', undef, { confirmed => $date });
-    my ($comment4) = $mech->create_comment_for_problem($problem2, $user1, 'User Name', 'Comment 4', 'f', 'confirmed', undef, { confirmed => $date });
-    my ($comment5) = $mech->create_comment_for_problem($problem2, $user1, 'User Name', 'Comment 5', 'f', 'confirmed', undef, { confirmed => $date });
-    $comment2->discard_changes; $comment3->discard_changes; $comment4->discard_changes; $comment5->discard_changes;
+    my $current_problem = $problem;
+    for my $comment_text ('Comment 2', 'Comment 3', 'Comment 4', 'Comment 5') {
+        $current_problem = $problem2 if $comment_text eq 'Comment 4';
+        $comment = $mech->create_comment_for_problem($current_problem, $user1, 'User Name', "$comment_text", 'f', 'confirmed', undef, { confirmed => $date });
+        $comment->created($date);
+        $comment->update;
+        $comment->discard_changes;
+    };
 
     like &_trigger_sending_report, qr/^URL,Category,"Current report state","Commenter name","Comment Confirmed","Comment text"
 https:\/\/report.brent.gov.uk\/report\/$id1,Graffiti,confirmed,"User Name",$date,"Comment 2"
@@ -2193,17 +2206,14 @@ sub _trigger_sending_report {
     my $dir = tempdir( CLEANUP => 1 );
     $mech->clear_emails_ok;
     FixMyStreet::Script::CommentsOnReports::send({
-       dir => $dir,
-       file => 'test.csv',
        council_name => 'Brent Council',
        send_to => 'test@localhost.com',
-       send_from => 'me@example.com',
        subject => 'Your Report',
        message_body => "Report attached to email"
     });
     my $email = $mech->get_email;
     is $email->header('Subject'), 'Your Report', 'Subject set correctly';
-    is $email->header('From'), 'me@example.com', 'Sets the from';
+    is $email->header('From'), 'fms-DO-NOT-REPLY@fixmystreet.com', 'Sets the from';
     is $email->header('To'), 'test@localhost.com', 'Sets the to';
     my @parts = $email->subparts;
     return decode_base64($parts[1]->body_raw);
@@ -2213,7 +2223,9 @@ sub _csv_reporting_update_date {
     my ($subtraction, $comment) = @_;
 
     my $date = DateTime->today->subtract( days => $subtraction );
+    $date = $date->add( hours => 2);
     $comment->confirmed($date);
+    $comment->created($date);
     $comment->update;
     return $date;
 }
