@@ -16,7 +16,10 @@ INCLUDE '_email_top.html';
   [% IF is_container_request %]
     <h1 style="[% h1_style %]">New updates on your replacement bin request</h1>
   [% ELSE %]
-    <h1 style="[% h1_style %]">New updates on <a href="[% problem_url %]">[% is_missed_collection ? 'your missed collection report' : title %]</a></h1>
+    <h1 style="[% h1_style %]">New updates on [% is_missed_collection ? 'your missed collection report' : title %]</h1>
+    <p style="margin: 10px auto 20px; text-align: center">
+      <a style="[% button_style %]" href="[% problem_url %]">View report</a>
+    </p>
   [% END %]
   [%~ INCLUDE '_email_comment_list.html' %]
   [% IF is_missed_collection || is_container_request %]

@@ -12,7 +12,10 @@ INCLUDE '_email_top.html';
 
 <th style="[% td_style %][% primary_column_style %]" id="primary_column">
   [% start_padded_box | safe %]
-  <p style="[% p_style %]">New updates on your report regarding <a href="[% problem_url %]"><strong>[% report.category %]: [% title %]</strong></a></h1>
+  <p style="[% p_style %]">New updates on your report regarding <strong>[% report.category %]: [% title %]</strong></h1>
+  <p style="margin: 10px auto 20px; text-align: center">
+    <a style="[% button_style %]" href="[% problem_url %]">View report</a>
+  </p>
   [%~ INCLUDE '_email_comment_list.html' %]
   [% TRY %][% INCLUDE '_alert_update_after_updates.html' %][% CATCH file %][% END %]
  [% IF unsubscribe_url %]
