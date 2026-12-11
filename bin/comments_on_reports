@@ -1,0 +1,34 @@
+#!/usr/bin/env perl
+
+use warnings;
+require 5.14.0;
+
+=head DESCRIPTION
+
+Generate a csv report of updates on reports.
+
+Currently Brent specific request.
+
+=cut
+
+BEGIN {
+    use File::Basename qw(dirname);
+    use File::Spec;
+    my $d = dirname(File::Spec->rel2abs($0));
+    require "$d/../setenv.pl";
+}
+
+use FixMyStreet::Script::CommentsOnReports;
+use Getopt::Long::Descriptive;
+
+my ($opts, $usage) = describe_options(
+    '%c %o',
+    ['council_name|c=s', "which council to run the report for", { required => 1 } ],
+    ['send_to|t=s', "email address to send the file to", { required => 1 } ],
+    ['subject|j=s', 'Subject for email', { required => 1 } ],
+    ['message_body|m=s', 'Body for email', { required => 1 } ],
+    ['help|h', "print usage message and exit" ],
+);
+print($usage->text), exit if $opts->help;
+
+FixMyStreet::Script::CommentsOnReports::send($opts);
