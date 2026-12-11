@@ -112,7 +112,7 @@ sub waste_reconcile_direct_debits {
 
         my ($uprn, $rs) = $self->_process_reference($payment->payer);
         next unless $rs;
-        $rs = $rs->search({ category => 'Garden Subscription' });
+        $rs = $rs->search({ category => ['Garden Subscription', 'Amend Garden Subscription'] });
 
         my $handled;
 

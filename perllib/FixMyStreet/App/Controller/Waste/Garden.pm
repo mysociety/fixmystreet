@@ -228,8 +228,8 @@ sub process_garden_cancellation : Private {
     $c->forward('setup_garden_sub_params', [ $data, undef ]);
 
     # Check for existing recent cancellation to prevent duplicates from concurrent requests
-    # This is Bexley-specific as Bexley auto-confirms cancellations
-    if ($c->cobrand->moniker eq 'bexley') { # XXX Needed for Brent as well?
+    # This is Bexley and Brent-specific as they auto-confirm cancellations
+    if ($c->cobrand->moniker eq 'bexley' || $c->cobrand->moniker eq 'brent') {
         my $uprn = $c->stash->{property}{uprn};
         my $existing_cancel = $c->cobrand->problems->search({
             category => 'Cancel Garden Subscription',

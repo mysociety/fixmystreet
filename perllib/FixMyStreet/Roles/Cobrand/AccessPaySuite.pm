@@ -51,11 +51,12 @@ sub get_dd_integration {
 sub waste_payment_type {
     my ($self, $type, $ref) = @_;
 
-    my $category = 'Garden Subscription';
-    my $sub_type;
+    my ($sub_type, $category);
     if ( $type eq 'First Time' ) {
+        $category = 'Garden Subscription';
         $sub_type = $self->waste_subscription_types->{New};
     } elsif ( $type eq 'Regular' ) {
+        $category = 'Garden Subscription';
         if ( $ref ) {
             $sub_type = $self->waste_subscription_types->{Amend};
         } else {
@@ -128,6 +129,14 @@ sub waste_report_extra_dd_data {
         my $customer_id = $orig_sub->get_extra_metadata('direct_debit_customer_id');
         $report->set_extra_metadata(direct_debit_contract_id => $contract_id);
         $report->set_extra_metadata(direct_debit_customer_id => $customer_id);
+
+        if (!$report->get_extra_metadata('payer_reference')) {
+            my $code = $self->waste_payment_ref_council_code;
+            my $uprn = $report->uprn || '';
+            my $id = $report->id;
+            $report->set_extra_metadata(payer_reference => substr($code . '-' . $id . '-' . $uprn, 0, 18));
+        };
+
         $report->update;
     }
 }

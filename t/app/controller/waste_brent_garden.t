@@ -660,6 +660,7 @@ FixMyStreet::override_config {
         like $body, qr/You have cancelled your garden waste collection service/;
         unlike $body, qr/Number of bin subscriptions/;
         unlike $body, qr/Bins to be delivered/;
+        $new_report->delete;
     };
 
     $echo->mock('GetServiceUnitsForObject', \&garden_waste_one_bin);
