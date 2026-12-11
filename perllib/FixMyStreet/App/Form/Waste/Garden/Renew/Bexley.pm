@@ -11,7 +11,7 @@ with 'FixMyStreet::App::Form::Waste::Garden::Verify::Bexley';
 has_page customer_reference => (
     customer_reference(
         continue_field        => 'continue_choice',
-        next_page_if_verified => 'intro',
+        next_page_if_verified => 'about_you',
     )
 );
 
