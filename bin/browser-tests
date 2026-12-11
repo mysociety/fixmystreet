@@ -29,13 +29,13 @@ BEGIN {
         isleofwight
         lincolnshire
         merton
-        northamptonshire
         northumberland
         oxfordshire
         peterborough
         shropshire
         surrey
         tfl
+        westnorthants
     )];
     $coords = '51.532851,-2.284277';
     $area_id = 2608;

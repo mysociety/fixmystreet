@@ -20,17 +20,20 @@ sub max_title_length { 120 }
 
 =cut
 
+sub northamptonshire {
+    return FixMyStreet::DB->resultset("Body")->find({ cobrand => 'northamptonshire' });
+}
+
 sub problems_restriction {
     my ($self, $rs) = @_;
     return $rs if FixMyStreet->staging_flag('skip_checks');
-    my $northamptonshire = FixMyStreet::Cobrand::Northamptonshire->new->body;
     my $table = ref $rs eq 'FixMyStreet::DB::ResultSet::Nearby' ? 'problem' : 'me';
     $rs = $rs->search(
         {
             -or => [
                 FixMyStreet::DB::ResultSet::Problem->body_query($self->body),
                 -and => [
-                    FixMyStreet::DB::ResultSet::Problem->body_query($northamptonshire),
+                    FixMyStreet::DB::ResultSet::Problem->body_query($self->northamptonshire),
                     -or => [
                         "$table.created" => { '<'  => '2021-04-01' },
                         areas => {
@@ -47,8 +50,7 @@ sub problems_restriction {
 sub updates_restriction {
     my ($self, $rs) = @_;
     return $rs if FixMyStreet->staging_flag('skip_checks');
-    my $northamptonshire = FixMyStreet::Cobrand::Northamptonshire->new->body;
-    return $rs->to_body([ $northamptonshire->id, $self->body->id ]);
+    return $rs->to_body([ $self->northamptonshire->id, $self->body->id ]);
 }
 
 =item * Staff users have permissions on Northamptonshire reports.
@@ -57,7 +59,7 @@ sub updates_restriction {
 
 sub permission_body_override {
     my ($self, $body_ids) = @_;
-    my $northamptonshire_id = FixMyStreet::Cobrand::Northamptonshire->new->body->id;
+    my $northamptonshire_id = $self->northamptonshire->id;
     my @out = map { $northamptonshire_id == $_ ? $self->body->id : $_} @$body_ids;
     return \@out;
 }

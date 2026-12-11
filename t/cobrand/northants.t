@@ -38,7 +38,7 @@ for my $test ( {
     cobrand_pkg => 'FixMyStreet::Cobrand::WestNorthants',
 } ) {
 
-my $nh = $mech->create_body_ok($test->{northants_area_id}, 'Northamptonshire Highways', { cobrand => 'northamptonshire' });
+my $nh = $mech->create_body_ok($test->{northants_area_id}, 'Northamptonshire Highways', { cobrand => 'northamptonshire', deleted => 1 });
 my $northants = $mech->create_body_ok($test->{northants_area_id}, $test->{northants_name},{
     send_method => 'Open311', api_key => 'key', 'endpoint' => 'e', 'jurisdiction' => 'j', send_comments => 1, can_be_devolved => 1, cobrand => $test->{moniker} });
 
@@ -418,7 +418,7 @@ subtest 'Staff have perms for northamptonshire highways reports' => sub {
     });
     FixMyStreet::override_config {
         MAPIT_URL => 'http://mapit.uk/',
-        ALLOWED_COBRANDS => [$test->{moniker}, 'northamptonshire'],
+        ALLOWED_COBRANDS => [$test->{moniker}],
     }, sub {
         $mech->host($test->{moniker} . ".fixmystreet.com");
         $mech->log_in_ok( $staffuser->email );

@@ -1,12 +1,12 @@
 it('loads the right front page', function() {
-    cy.visit('http://northamptonshire.localhost:3001/');
-    cy.contains('Northamptonshire');
+    cy.visit('http://westnorthants.localhost:3001/');
+    cy.contains('West Northamptonshire');
 });
 
 it('prevents clicking unless asset selected, desktop flow', function() {
-  cy.intercept('POST', '**mapserver/northamptonshire*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
+  cy.intercept('POST', '**mapserver/westnorthants*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
   cy.intercept('/report/new/ajax*').as('report-ajax');
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 1NS');
   cy.get('[name=pc]').parents('form').submit();
 
@@ -21,10 +21,10 @@ it('prevents clicking unless asset selected, desktop flow', function() {
 });
 
 it('prevents clicking unless asset selected, mobile flow', function() {
-  cy.intercept('POST', '**mapserver/northamptonshire*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
+  cy.intercept('POST', '**mapserver/westnorthants*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
   cy.intercept('/report/new/ajax*').as('report-ajax');
   cy.viewport(480, 800);
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 1NS');
   cy.get('[name=pc]').parents('form').submit();
 
@@ -43,10 +43,10 @@ it('prevents clicking unless asset selected, mobile flow', function() {
 });
 
 it('selecting an asset allows a report, mobile flow', function() {
-  cy.intercept('POST', '**mapserver/northamptonshire*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
+  cy.intercept('POST', '**mapserver/westnorthants*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
   cy.intercept('/report/new/ajax*').as('report-ajax');
   cy.viewport(480, 800);
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 2NS');
   cy.get('[name=pc]').parents('form').submit();
 
@@ -71,13 +71,13 @@ it('selecting an asset allows a report, mobile flow', function() {
 });
 
 it('selecting an asset allows a report, desktop flow', function() {
-  cy.intercept('POST', '**mapserver/northamptonshire*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
+  cy.intercept('POST', '**mapserver/westnorthants*', {fixture: 'bus_stops.xml'}).as('bus_stops-layer');
   cy.intercept('/report/new/ajax*').as('report-ajax');
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 2NS');
   cy.get('[name=pc]').parents('form').submit();
 
-  cy.get('#map_box').click(300, 225);
+  cy.get('#map_box').click(250, 225);
   cy.wait('@report-ajax');
 
   cy.pickCategory('Shelter Damaged');
@@ -90,13 +90,13 @@ it('selecting an asset allows a report, desktop flow', function() {
 });
 
 it('detects multiple assets at same location', function() {
-  cy.intercept('POST', '**mapserver/northamptonshire*', {fixture: 'bus_stops_multiple.xml'}).as('bus_stops_multiple-layer');
+  cy.intercept('POST', '**mapserver/westnorthants*', {fixture: 'bus_stops_multiple.xml'}).as('bus_stops_multiple-layer');
   cy.intercept('/report/new/ajax*').as('report-ajax');
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 2NS');
   cy.get('[name=pc]').parents('form').submit();
 
-  cy.get('#map_box').click(300, 225);
+  cy.get('#map_box').click(250, 225);
   cy.wait('@report-ajax');
 
   cy.pickCategory('Shelter Damaged');
@@ -109,7 +109,7 @@ it('detects multiple assets at same location', function() {
 
 it('shows the emergency message', function() {
   cy.intercept('/report/new/ajax*').as('report-ajax');
-  cy.visit('http://northamptonshire.localhost:3001/');
+  cy.visit('http://westnorthants.localhost:3001/');
   cy.get('[name=pc]').type('NN1 2NS');
   cy.get('[name=pc]').parents('form').submit();
   cy.get('#map_box').click();

@@ -343,11 +343,11 @@ merton:
   http_options:
     params:
       layer: parks
-northamptonshire:
-  - wfs_url: "https://tilma.staging.mysociety.org/mapserver/northamptonshire"
+westnorthants:
+  - wfs_url: "https://tilma.staging.mysociety.org/mapserver/westnorthants"
     geometryName: 'msGeometry'
     srsName: "EPSG:3857"
-    body: "Northamptonshire Highways"
+    body: "West Northamptonshire Council"
     attributes:
       asset_resource_id: "asset_id"
     actions:
