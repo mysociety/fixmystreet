@@ -127,16 +127,10 @@ sub waste_report_extra_dd_data {
         my $report = $c->stash->{report};
         my $contract_id = $orig_sub->get_extra_metadata('direct_debit_contract_id');
         my $customer_id = $orig_sub->get_extra_metadata('direct_debit_customer_id');
+        my $ref = $orig_sub->get_extra_metadata('payerReference');
         $report->set_extra_metadata(direct_debit_contract_id => $contract_id);
         $report->set_extra_metadata(direct_debit_customer_id => $customer_id);
-
-        if (!$report->get_extra_metadata('payer_reference')) {
-            my $code = $self->waste_payment_ref_council_code;
-            my $uprn = $report->uprn || '';
-            my $id = $report->id;
-            $report->set_extra_metadata(payer_reference => substr($code . '-' . $id . '-' . $uprn, 0, 18));
-        };
-
+        $report->set_extra_metadata(payerReference => $ref) if $ref;
         $report->update;
     }
 }
