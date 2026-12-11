@@ -51,6 +51,9 @@ sub waste_dd_has_redirect_url { 0 }
 sub waste_is_dd_payment {
     my ($self, $row) = @_;
 
+    # Brent allow a DD to be set up after paying by Credit Card
+    # so allow any previously paid to be considered a 'dd payment'
+    return $row->get_extra_field_value('payment_method') if ($row->get_extra_field_value('payment_method') && $self->moniker eq 'brent');
     return $row->get_extra_field_value('payment_method') && $row->get_extra_field_value('payment_method') eq 'direct_debit';
 }
 
