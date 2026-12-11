@@ -132,16 +132,10 @@ When you make a report
 </p>
 
 <p>
-  [% IF c.cobrand.moniker == 'cheshireeast' %]
-    Anything you include in the body of your report will be published in one or
-    all of the places listed above, so <strong>keep personal information such
-        as your contact details to the correct fields</strong>.
-  [% ELSE %]
     <strong>Note that</strong> anything you include in the body of your report
     will be published in one or all of the places listed above, so
     <strong>please take care to keep personal information such as your contact
         details to the correct fields</strong>.
-  [% END %]
 </p>
 
 <p>
@@ -411,9 +405,7 @@ When you make a report
 <p>
     Personal details will automatically be removed from the database after two
     years of inactivity of the associated account.
-  [% IF c.cobrand.moniker == 'cheshireeast' %]
-    <a href="[% c.cobrand.feature('contact_us_url') %]">Contact us</a>
-  [% ELSIF c.cobrand.feature('contact_us_phone') %]
+  [% IF c.cobrand.feature('contact_us_phone') %]
     Please call us on: [% c.cobrand.feature('contact_us_phone') %]
   [% ELSIF c.cobrand.feature('contact_us_url') %]
     Please <a href="[% c.cobrand.feature('contact_us_url') %]">contact us</a>

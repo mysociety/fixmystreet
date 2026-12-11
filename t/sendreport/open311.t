@@ -190,32 +190,6 @@ test_overrides hackney =>
 
 test_overrides fixmystreet =>
     {
-        body_name => 'Cheshire East',
-        body_cobrand => 'cheshireeast',
-        area_id   => 21069,
-        row_data  => {
-            postcode => 'CW11 1HZ',
-        },
-        extra => {
-            url => 'http://example.com/1234',
-        },
-    },
-    superhashof({
-        handler => isa('FixMyStreet::Cobrand::CheshireEast'),
-        'open311' => noclass(superhashof({
-            %standard_open311_parameters,
-        })),
-        problem_extra => bag(
-            { name => 'report_url' => value => 'http://example.com/1234' },
-            { name => 'title', value => 'Problem' },
-            { name => 'description', value => 'A big problem' },
-            { name => 'site_code', value => 'Road ID' },
-        ),
-    }),
-    [ { name => 'site_code', value => 'Road ID' } ];
-
-test_overrides fixmystreet =>
-    {
         body_name => 'Shropshire',
         body_cobrand => 'shropshire',
         area_id   => 2238,
@@ -297,7 +271,7 @@ sub test_overrides {
     subtest "$cobrand ($input->{body_name}) overrides" => sub {
 
         FixMyStreet::override_config {
-            ALLOWED_COBRANDS => ['fixmystreet', 'oxfordshire', 'bromley', 'greenwich', 'cheshireeast', 'hackney', 'shropshire', 'buckinghamshire'],
+            ALLOWED_COBRANDS => ['fixmystreet', 'oxfordshire', 'bromley', 'greenwich', 'hackney', 'shropshire', 'buckinghamshire'],
         }, sub {
             #$db->txn_begin;
 

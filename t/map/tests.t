@@ -3,7 +3,6 @@ use Test::More;
 
 my $requires = {
     'Bing' => 'map-bing-ol.js',
-    'CheshireEast' => 'map-cheshireeast.js',
     'FMS' => 'map-fms.js',
     'Google' => 'map-google.js',
     'GoogleOL' => 'map-google-ol.js',

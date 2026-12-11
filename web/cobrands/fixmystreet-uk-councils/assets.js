@@ -818,15 +818,6 @@ fixmystreet.assets.centralbedfordshire.not_found = function(layer) {
     }
 };
 
-/* Cheshire East */
-
-fixmystreet.assets.cheshireeast = {};
-fixmystreet.assets.cheshireeast.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${asset_id}")
-});
-
 /* East Sussex */
 
 OpenLayers.Format.EastSussex = OpenLayers.Class(OpenLayers.Format.JSON, {

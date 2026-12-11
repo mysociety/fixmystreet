@@ -28,7 +28,6 @@ body_validation_rules = {
             maxlength: 20
         }
     },
-    'Cheshire East Council': confirm_validation_rules,
     'Gloucestershire County Council': confirm_validation_rules,
     'Hackney Council': {
         detail: {

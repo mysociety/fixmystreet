@@ -18,7 +18,7 @@
             [%- tprintf(loc('Council ref:&nbsp;%s'), problem.external_id) %].
         [%- END %]
     [%- ELSE -%]
-        [%- IF c.cobrand.moniker == 'bathnes' OR c.cobrand.moniker == 'cheshireeast' OR c.cobrand.moniker == 'peterborough' %]
+        [%- IF c.cobrand.moniker == 'bathnes' OR c.cobrand.moniker == 'peterborough' %]
             [%- tprintf(loc('Council ref:&nbsp;%s'), problem.id) %].
         [%- ELSIF c.cobrand.moniker == 'bexley' %]
             [%- tprintf('Report ref:&nbsp;%s', problem.id) %].
