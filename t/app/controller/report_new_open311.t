@@ -88,7 +88,7 @@ $mech->create_contact_ok(
 
 my $staff_user = $mech->create_user_ok('staff@example.org', name => 'staff', from_body => $body->id);
 
-my $body3 = $mech->create_body_ok(164186, 'Northamptonshire Highways', { cobrand => 'northamptonshire' });
+my $body3 = $mech->create_body_ok(164186, 'West Northamptonshire Council', { cobrand => 'westnorthants' });
 my $ncc_staff_user = $mech->create_user_ok('ncc_staff@example.org', name => 'ncc staff', from_body => $body3->id);
 $mech->create_contact_ok(
     body_id => $body3->id,
@@ -526,13 +526,13 @@ subtest "Staff users still see disable form categories" => sub {
 
 subtest "Staff users disable form categories" => sub {
     FixMyStreet::override_config {
-        ALLOWED_COBRANDS => 'northamptonshire',
+        ALLOWED_COBRANDS => 'westnorthants',
         MAPIT_URL => 'http://mapit.uk/',
     }, sub {
         $mech->log_out_ok;
         $mech->log_in_ok($ncc_staff_user->email);
 
-        $mech->get_ok('/report/new?latitude=52.236251&longitude=-0.892052');
+        $mech->get_ok('/report/new?latitude=52.236251&longitude=-0.892069');
         $mech->submit_form_ok({ with_fields => {
             category => 'Flooding', title => 'Title', detail => 'Detail',
         } });

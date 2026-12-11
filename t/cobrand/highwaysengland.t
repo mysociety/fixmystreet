@@ -196,7 +196,7 @@ FixMyStreet::override_config {
     };
 
     subtest 'check not in a group' => sub {
-        my $j = $mech->get_ok_json('/report/new/ajax?latitude=52.236251&longitude=-0.892052&w=1');
+        my $j = $mech->get_ok_json('/report/new/ajax?latitude=52.236251&longitude=-0.892069&w=1');
         is $j->{subcategories}, undef;
     };
 

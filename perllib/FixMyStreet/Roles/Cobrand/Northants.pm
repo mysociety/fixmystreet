@@ -14,8 +14,6 @@ FixMyStreet::Roles::Cobrand::Northants - shared code between West & Northants co
 
 sub open311_extra_data_exclude { [ 'emergency' ] }
 
-sub max_title_length { 120 }
-
 =item * Includes all Northamptonshire reports before April 2021 and ones after within the boundary.
 
 =cut
@@ -27,9 +25,11 @@ sub northamptonshire {
 sub problems_restriction {
     my ($self, $rs) = @_;
     return $rs if FixMyStreet->staging_flag('skip_checks');
+    my $northamptonshire = $self->northamptonshire;
     my $table = ref $rs eq 'FixMyStreet::DB::ResultSet::Nearby' ? 'problem' : 'me';
-    $rs = $rs->search(
-        {
+    my $query;
+    if ($northamptonshire) {
+        $query = {
             -or => [
                 FixMyStreet::DB::ResultSet::Problem->body_query($self->body),
                 -and => [
@@ -42,15 +42,21 @@ sub problems_restriction {
                     ],
                 ],
             ],
-        }
-    );
+        };
+    } else {
+        $query = FixMyStreet::DB::ResultSet::Problem->body_query($self->body);
+    }
+    $rs = $rs->search($query);
     return $rs;
 }
 
 sub updates_restriction {
     my ($self, $rs) = @_;
     return $rs if FixMyStreet->staging_flag('skip_checks');
-    return $rs->to_body([ $self->northamptonshire->id, $self->body->id ]);
+    my $northamptonshire = $self->northamptonshire;
+    my @ids = ($self->body->id);
+    push @ids, $northamptonshire->id if $northamptonshire;
+    return $rs->to_body(\@ids);
 }
 
 =item * Staff users have permissions on Northamptonshire reports.
@@ -59,8 +65,8 @@ sub updates_restriction {
 
 sub permission_body_override {
     my ($self, $body_ids) = @_;
-    my $northamptonshire_id = $self->northamptonshire->id;
-    my @out = map { $northamptonshire_id == $_ ? $self->body->id : $_} @$body_ids;
+    my $northamptonshire = $self->northamptonshire or return;
+    my @out = map { $northamptonshire->id == $_ ? $self->body->id : $_} @$body_ids;
     return \@out;
 }
 
@@ -111,18 +117,6 @@ sub dashboard_export_problems_add_columns {
             external_id => $report->external_id,
         };
     });
-}
-
-=item * We limit report titles to 120 characters.
-
-=cut
-
-sub report_validation {
-    my ($self, $report, $errors) = @_;
-
-    if ( length( $report->title ) > 120 ) {
-        $errors->{title} = sprintf( _('Summaries are limited to %s characters in length. Please shorten your summary'), 120 );
-    }
 }
 
 =item * We always apply state changes from Open311 updates.

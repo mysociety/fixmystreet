@@ -65,6 +65,12 @@ sub disambiguate_location {
 
 sub admin_user_domain { 'westnorthants.gov.uk' }
 
+=item * We limit report titles to 120 characters.
+
+=cut
+
+has '+max_title_length' => ( is => 'ro', default => 120 );
+
 sub _problems_restriction_areas { [
     '%,2392,%', # South Northamptonshire.
     '%,2394,%', # Daventry.

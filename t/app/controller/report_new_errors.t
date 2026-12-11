@@ -41,7 +41,7 @@ for my $body (
     { area_id => 2232, name => 'Lincolnshire County Council', cobrand => 'lincolnshire' },
     { area_id => 2237, name => 'Oxfordshire County Council', cobrand => 'oxfordshire' },
     { area_id => 2600, name => 'Rutland County Council', cobrand => 'rutland' },
-    { area_id => 164186, name => 'Northamptonshire Highways', cobrand => 'northamptonshire' },
+    { area_id => 164186, name => 'West Northamptonshire Council', cobrand => 'westnorthants' },
     { area_id => 2566, name => 'Peterborough City Council', cobrand => 'peterborough' },
     { area_id => 2508, name => 'Hackney Council', cobrand => 'hackney' },
     { area_id => 2242, name => 'Surrey Council', cobrand => 'surrey' },
@@ -98,7 +98,7 @@ $mech->create_contact_ok(
     email => 'trees-2600@example.com',
 );
 $mech->create_contact_ok(
-    body_id => $body_ids{164186}, # Northamptonshire
+    body_id => $body_ids{164186}, # West Northamptonshire
     category => 'Trees',
     email => 'trees-164186@example.com',
 );
@@ -606,7 +606,7 @@ foreach my $test (
 
         # submit initial pc form
         FixMyStreet::override_config {
-            ALLOWED_COBRANDS => [ { fixmystreet => '.' }, 'bromley', 'oxfordshire', 'rutland', 'lincolnshire', 'buckinghamshire', 'northamptonshire', 'peterborough', 'hackney', 'surrey' ],
+            ALLOWED_COBRANDS => [ { fixmystreet => '.' }, 'bromley', 'oxfordshire', 'rutland', 'lincolnshire', 'buckinghamshire', 'westnorthants', 'peterborough', 'hackney', 'surrey' ],
             MAPIT_URL => 'http://mapit.uk/',
         }, sub {
             $mech->submit_form_ok( { with_fields => { pc => $test->{pc} } },
