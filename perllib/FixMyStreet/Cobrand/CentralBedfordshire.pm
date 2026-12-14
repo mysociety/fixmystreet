@@ -178,16 +178,7 @@ sub lookup_site_code_config {
         url => "https://tilma.mysociety.org/mapserver/centralbeds",
         srsname => "urn:ogc:def:crs:EPSG::27700",
         typename => "Highways",
-        property => $property,
-        accept_feature => sub {
-            # Sometimes the nearest feature has a NULL streetref1 property
-            # but there is an overlapping feature that correctly has a streetref1
-            # value a very small distance away. To avoid choosing the feature
-            # with an empty streetref1 we reject those features, forcing selection
-            # of the nearest feature that has a valid value.
-            my $f = shift;
-            return $f->{properties} && $f->{properties}->{$property};
-        }
+        accept_feature => sub { 1 }
     }
 }
 
@@ -197,12 +188,15 @@ sub open311_update_missing_data {
     return if $contact->email =~ /Jadu/;
 
     # Reports made via the app probably won't have a NSGRef because we don't
-    # display the road layer. Instead we'll look up the closest asset from the
-    # WFS service at the point we're sending the report over Open311.
-    if (!$row->get_extra_field_value('NSGRef')) {
-        if (my $ref = $self->lookup_site_code($row, 'streetref1')) {
+    # display the road layer. We always look it up anyway to get the street name.
+    if (my $road = $self->lookup_site_code($row)) {
+        if (!$row->get_extra_field_value('NSGRef')) {
+            my $ref = $road->{properties}{usrn};
             $row->update_extra_field({ name => 'NSGRef', description => 'NSG Ref', value => $ref });
         }
+        my $name = $road->{properties}{name} || '';
+        $name =~ s/, Central Bedfordshire$//;
+        $row->update_extra_field({ name => 'street_name', value => $name });
     }
 }
 
@@ -312,6 +306,8 @@ sub dashboard_export_problems_add_columns {
         flytipping_location => 'Fly-tipping location',
         flytipping_types => 'Fly-tipping types',
         cleaning_type => 'Cleaning types',
+        usrn => 'USRN',
+        street => 'Street',
     );
 
     $csv->csv_extra_data(sub {
@@ -330,10 +326,15 @@ sub dashboard_export_problems_add_columns {
         $issues = [$issues] unless ref $issues;
         $issues = join(';', sort @$issues);
 
+        my $usrn = $csv->_extra_field($report, 'NSGRef');
+        my $street_name = $csv->_extra_field($report, 'street_name');
+
         my $data = {
             flytipping_types => $types,
             flytipping_location => $location,
             cleaning_type => $issues,
+            usrn => $usrn,
+            street => $street_name,
         };
 
         unless ($csv->dbi) {
