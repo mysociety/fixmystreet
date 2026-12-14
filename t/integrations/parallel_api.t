@@ -70,9 +70,10 @@ subtest 'call-wasteworks-backend stores a failure if something goes wrong' => su
 
 subtest '_parallel_api_calls' => sub {
     my $run = sub {
+        my $args = ref $_[0] ? shift : {};
         my @calls = @_;
         # It only forks if not in test mode
-        return with_test_mode(0, sub { Integrations::Dummy->new->_parallel_api_calls(@calls) });
+        return with_test_mode(0, sub { Integrations::Dummy->new($args)->_parallel_api_calls(@calls) });
     };
 
     is_deeply $run->(Good => [ 1 ], Good => [ 2 ]),
@@ -97,6 +98,12 @@ subtest '_parallel_api_calls' => sub {
         { _error => 'Bad: 500 read timeout' },
         'failure with calls waiting to start';
     cmp_ok time - $start, '<', 10, 'waiting calls are not made';
+
+    $start = time;
+    is_deeply $run->({ max_batch_time => 1 }, Slow => [ 1 ], Good => [ 1 ], Slow => [ 2 ]),
+        { _error => 'Timed out after 1s waiting for Slow, Slow' },
+        'batch taking too long is a failure';
+    cmp_ok time - $start, '<', 10, 'calls are stopped';
 };
 
 done_testing;

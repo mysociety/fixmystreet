@@ -2080,7 +2080,7 @@ sub create_tmp_data_files {
     store_fd($data->{collated_services}, $fh);
     close($fh);
     if ($age_files) {
-        my $past = DateTime->now()->subtract(seconds => 65)->epoch;
+        my $past = DateTime->now()->subtract(seconds => 70)->epoch;
         utime($past, $past, path($tmp_dir, '444eb5ed78849f0054f3cca4431e6789'));
         utime($past, $past, path($tmp_dir, '5749a71301c144005209234c2f21bb08'));
     }

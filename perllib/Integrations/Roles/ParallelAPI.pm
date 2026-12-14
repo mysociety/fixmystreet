@@ -26,6 +26,14 @@ use Fcntl qw(:flock);
 
 has sample_data => ( is => 'ro', default => 0 );
 
+=head2 max_batch_time
+
+The maximum time, in seconds, that a batch of calls can take.
+
+=cut
+
+has max_batch_time => ( is => 'ro', default => 60 );
+
 =head2 call_api
 
   call_api($c, "bromley", "look_up_property:123", 0,
@@ -64,7 +72,7 @@ sub call_api {
     my $outdir = FixMyStreet->config('WASTEWORKS_BACKEND_TMP_DIR');
     mkdir($outdir) unless -d $outdir;
     my $tmp = $outdir . "/" . md5_hex("$key $calls");
-    if (-e $tmp && _uncleared_file($tmp)) {
+    if (-e $tmp && $self->_uncleared_file($tmp)) {
         unlink($tmp);
     }
 
@@ -167,30 +175,45 @@ calls. Called either directly (if running in tests) or from the external script
 called by call_api.
 
 Returns a hashref of results, or if any of the calls failed, a hashref with only
-an C<_error> key. Once one call fails, the others are stopped.
+an C<_error> key. Once one call fails, or the batch has taken longer than
+C<max_batch_time>, the others are stopped.
 
 =cut
 
 sub _parallel_api_calls {
     my $self = shift;
 
-    my (%calls, $error);
+    my (%calls, %running, $error);
     # uncoverable branch false
     my $pm = Parallel::ForkManager->new(FixMyStreet->test_mode || $self->sample_data ? 0 : 10);
     $pm->set_waitpid_blocking_sleep(0.1); # Default is to check once a second
+    my $fail = sub {
+        $error = shift;
+        # If not forking, the running process would be us
+        kill TERM => $pm->running_procs if $pm->max_procs;
+    };
+    $pm->run_on_start(sub {
+        my ($pid, $ident) = @_;
+        $running{$pid} = $ident;
+    });
     $pm->run_on_finish(sub {
         my ($pid, $exit_code, $ident, $exit_signal, $core_dump, $data) = @_;
+        delete $running{$pid};
         return if $error; # Already failed, this is one we have stopped
         # No data if the child died without managing to return anything
         $data ||= { _error => "$ident returned nothing (exit code $exit_code, signal $exit_signal)" };
         if ($data->{_error}) {
-            $error = $data->{_error};
-            # If not forking, the running process would be us
-            kill TERM => $pm->running_procs if $pm->max_procs;
+            $fail->($data->{_error});
         } else {
             %calls = ( %calls, %$data );
         }
     });
+
+    local $SIG{ALRM} = sub {
+        return if $error;
+        $fail->("Timed out after " . $self->max_batch_time . "s waiting for " . join(', ', sort values %running));
+    };
+    alarm $self->max_batch_time if $pm->max_procs;
 
     while (@_ && !$error) {
         my $call = shift;
@@ -210,6 +233,7 @@ sub _parallel_api_calls {
         $pm->finish(0, $data);
     }
     $pm->wait_all_children;
+    alarm 0 if $pm->max_procs; # Cancel the timer
 
     return { _error => $error } if $error;
     return \%calls;
@@ -217,17 +241,19 @@ sub _parallel_api_calls {
 
 =head2 _uncleared_file
 
-Return a positive if a file is over a minute old
+Return a positive if a file is too old for its batch to still be running. This
+is a bit longer than the maximum batch time, so that a batch that times out has
+the chance to store that.
 
 =cut
 
 sub _uncleared_file {
-    my $file = shift;
+    my ($self, $file) = @_;
 
     my $time = time;
     my @stat = stat($file);
 
-    if (($time - $stat[9]) > 60) {
+    if (($time - $stat[9]) > $self->max_batch_time + 5) {
         return 1;
     }
 }
