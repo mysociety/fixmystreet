@@ -725,6 +725,7 @@ subtest 'Can select asset that is in Lewisham area on FMS' => sub {
 
 package SOAP::Result;
 sub result { return $_[0]->{result}; }
+sub fault { }
 sub new { my $c = shift; bless { @_ }, $c; }
 
 package main;

@@ -70,6 +70,7 @@ create_contact({ category => 'Request new container', email => '3129@example.com
 
 package SOAP::Result;
 sub result { return $_[0]->{result}; }
+sub fault { }
 sub new { my $c = shift; bless { @_ }, $c; }
 
 package main;

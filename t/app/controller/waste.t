@@ -654,6 +654,7 @@ FixMyStreet::override_config {
 
 package SOAP::Result;
 sub result { return $_[0]->{result}; }
+sub fault { }
 sub new { my $c = shift; bless { @_ }, $c; }
 
 package main;

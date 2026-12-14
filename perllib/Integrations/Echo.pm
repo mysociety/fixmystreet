@@ -6,6 +6,7 @@ use warnings;
 with 'Integrations::Roles::SOAP';
 with 'Integrations::Roles::ParallelAPI';
 with 'FixMyStreet::Roles::Syslog';
+with 'Integrations::Roles::LogCalls';
 
 use DateTime;
 use DateTime::Format::Strptime;
@@ -79,12 +80,12 @@ sub call {
 
     require SOAP::Lite;
     @params = make_soap_structure(@params);
-    my $res = $self->endpoint->call(
+    my $res = $self->log_call({ call => $method }, sub { $self->endpoint->call(
         SOAP::Data->name($method)->attr({ xmlns => $self->attr }),
         $self->security,
         $self->action_hdr($method),
         @params
-    );
+    ) });
     $res = $res->result;
     return $res;
 }
