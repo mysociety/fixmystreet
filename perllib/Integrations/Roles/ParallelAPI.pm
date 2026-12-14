@@ -15,6 +15,7 @@ background (relying on the parent to deal with 'please wait' pages).
 
 package Integrations::Roles::ParallelAPI;
 use Moo::Role;
+use utf8;
 use JSON::MaybeXS;
 use Parallel::ForkManager;
 use Storable qw(retrieve_fd retrieve);
@@ -40,6 +41,10 @@ an array ref.
 It returns either the data (if not sent to background, or if the data is now
 available) or detaches immediately to show the current template (which should
 have a please loading message and auto-reload).
+
+If any call in the batch fails, the whole batch is treated as a failure, nothing
+is cached, and we detach to show an error page. This applies to both foreground
+and background calls.
 
 =cut
 
@@ -113,12 +118,17 @@ sub call_api {
             my $cmd = join(" ", @cmd);
             system($cmd);
         } else {
-            # uncoverable statement
             system(@cmd);
-            $data = retrieve($tmp);
+            try {
+                $data = retrieve($tmp);
+            };
+            $data ||= { _error => 'No readable results from backend script' };
             unlink $tmp; # don't want to inadvertently cache forever
         }
     }
+
+    $self->_show_call_error($c, "[$cobrand] call_api $key failed: $data->{_error}")
+        if $data && $data->{_error};
 
     if ($data) {
         $c->waste_cache_set($key, $data);
@@ -134,36 +144,69 @@ sub call_api {
     return $data;
 }
 
+=head2 _show_call_error
+
+Detaches to the generic error page, with a user-friendly message.
+
+=cut
+
+sub _show_call_error {
+    my ($self, $c, $internal_message) = @_;
+
+    $c->stash->{title} = 'Temporarily unavailable';
+    $c->stash->{header_class} = 'blank';
+    $c->stash->{internal_message} = $internal_message;
+    $c->response->header('X-Custom-Error-Provided' => 'yes');
+    $c->detach('/page_error', [ 'Sorry, we can’t load your details right now. Please try again later.', 503 ]);
+}
+
 =head2 _parallel_api_calls
 
 This uses L<Parallel::ForkManager> to actually fork and make the requested API
 calls. Called either directly (if running in tests) or from the external script
 called by call_api.
 
+Returns a hashref of results, or if any of the calls failed, a hashref with only
+an C<_error> key.
+
 =cut
 
 sub _parallel_api_calls {
     my $self = shift;
 
-    my %calls;
+    my (%calls, @errors);
     # uncoverable branch false
     my $pm = Parallel::ForkManager->new(FixMyStreet->test_mode || $self->sample_data ? 0 : 10);
     $pm->run_on_finish(sub {
         my ($pid, $exit_code, $ident, $exit_signal, $core_dump, $data) = @_;
-        %calls = ( %calls, %$data );
+        # No data if the child died without managing to return anything
+        $data ||= { _error => "$ident returned nothing (exit code $exit_code, signal $exit_signal)" };
+        if ($data->{_error}) {
+            push @errors, $data->{_error};
+        } else {
+            %calls = ( %calls, %$data );
+        }
     });
 
     while (@_) {
         my $call = shift;
         my $args = shift;
-        $pm->start and next;
-        my $result = $self->$call(@$args);
+        $pm->start($call) and next;
         my $key = "$call @$args";
         $key = $call if ( $call eq 'GetTasks' && $self->backend_type eq 'echo' );
-        $pm->finish(0, { $key => $result });
+        my $data;
+        try {
+            my $result = $self->$call(@$args);
+            $data = { $key => $result };
+        } catch {
+            chomp(my $error = $_);
+            $data = { _error => "$call: $error" };
+        };
+        $pm->finish(0, $data);
     }
     $pm->wait_all_children;
 
+    return { _error => join('; ', @errors) } if @errors;
     return \%calls;
 }
 
