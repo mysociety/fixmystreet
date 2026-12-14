@@ -36,6 +36,7 @@ has attr => ( is => 'ro', default => 'http://webservices.whitespacews.com/' );
 has username => ( is => 'ro' );
 has password => ( is => 'ro' );
 has url => ( is => 'ro' );
+has timeout => ( is => 'ro', default => 10 ); # Seconds to wait for a response
 
 has endpoint => (
     is => 'lazy',
@@ -46,7 +47,7 @@ has endpoint => (
 
         SOAP::Lite->new(
             soapversion => 1.1,
-            proxy => $self->url,
+            proxy => [ $self->url, timeout => $self->timeout ],
             default_ns => $self->attr,
             on_action => sub { $self->attr . $_[1] }
         );

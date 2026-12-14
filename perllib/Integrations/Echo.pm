@@ -17,6 +17,7 @@ has action => ( is => 'lazy', default => sub { $_[0]->attr . "/Service/" } );
 has username => ( is => 'ro' );
 has password => ( is => 'ro' );
 has url => ( is => 'ro' );
+has timeout => ( is => 'ro', default => 10 ); # Seconds to wait for a response
 has address_types => ( is => 'ro' );
 
 has log_ident => (
@@ -37,7 +38,7 @@ has endpoint => (
         my $self = shift;
         # $ENV{PERL_LWP_SSL_CA_PATH} = '/etc/ssl/certs';
         SOAP::Lite->soapversion(1.2);
-        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url);
+        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url, timeout => $self->timeout);
         $soap->serializer->register_ns("http://schemas.microsoft.com/2003/10/Serialization/Arrays", 'msArray'),
         $soap->serializer->register_ns("http://schemas.datacontract.org/2004/07/System", 'dataContract');
         return $soap;

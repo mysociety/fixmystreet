@@ -18,6 +18,7 @@ has action => ( is => 'lazy', default => sub { $_[0]->attr . "/Service/" } );
 has username => ( is => 'ro' );
 has password => ( is => 'ro' );
 has url => ( is => 'ro' );
+has timeout => ( is => 'ro', default => 10 ); # Seconds to wait for a response
 has auth_url => ( is => 'ro' );
 
 has log_ident => (
@@ -38,7 +39,7 @@ has endpoint => (
         my $self = shift;
         $ENV{PERL_LWP_SSL_CA_PATH} = '/etc/ssl/certs' unless $ENV{DEV_USE_SYSTEM_CA_PATH};
         SOAP::Lite->soapversion(1.2);
-        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url);
+        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url, timeout => $self->timeout);
         return $soap;
     },
 );
@@ -49,7 +50,7 @@ has auth_endpoint => (
         my $self = shift;
         $ENV{PERL_LWP_SSL_CA_PATH} = '/etc/ssl/certs' unless $ENV{DEV_USE_SYSTEM_CA_PATH};
         SOAP::Lite->soapversion(1.2);
-        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->auth_url);
+        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->auth_url, timeout => $self->timeout);
         return $soap;
     },
 );
