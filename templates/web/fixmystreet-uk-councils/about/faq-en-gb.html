@@ -19,7 +19,12 @@ cleaning</strong> or <strong>clearing</strong>.
 <ul>
     <li>Urgent and emergency problems</li>
     <li>Complaints about people, including anti-social behaviour</li>
-    <li>Issues with council services, such as bins and recycling</li>
+    <li>Issues with council services, such as
+      [% IF c.cobrand.moniker == 'merton' %]
+        Council Tax or Social care etc.
+      [% ELSE %]
+        bins and recycling
+      [% END %]</li>
     <li>Proposals for change, eg to road layouts</li>
     <li>Complaints about [% c.cobrand.council_name %]</li>
 </ul>
