@@ -177,6 +177,7 @@ sub _parallel_api_calls {
     my (%calls, $error);
     # uncoverable branch false
     my $pm = Parallel::ForkManager->new(FixMyStreet->test_mode || $self->sample_data ? 0 : 10);
+    $pm->set_waitpid_blocking_sleep(0.1); # Default is to check once a second
     $pm->run_on_finish(sub {
         my ($pid, $exit_code, $ident, $exit_signal, $core_dump, $data) = @_;
         return if $error; # Already failed, this is one we have stopped
