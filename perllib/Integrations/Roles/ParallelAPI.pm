@@ -167,31 +167,35 @@ calls. Called either directly (if running in tests) or from the external script
 called by call_api.
 
 Returns a hashref of results, or if any of the calls failed, a hashref with only
-an C<_error> key.
+an C<_error> key. Once one call fails, the others are stopped.
 
 =cut
 
 sub _parallel_api_calls {
     my $self = shift;
 
-    my (%calls, @errors);
+    my (%calls, $error);
     # uncoverable branch false
     my $pm = Parallel::ForkManager->new(FixMyStreet->test_mode || $self->sample_data ? 0 : 10);
     $pm->run_on_finish(sub {
         my ($pid, $exit_code, $ident, $exit_signal, $core_dump, $data) = @_;
+        return if $error; # Already failed, this is one we have stopped
         # No data if the child died without managing to return anything
         $data ||= { _error => "$ident returned nothing (exit code $exit_code, signal $exit_signal)" };
         if ($data->{_error}) {
-            push @errors, $data->{_error};
+            $error = $data->{_error};
+            # If not forking, the running process would be us
+            kill TERM => $pm->running_procs if $pm->max_procs;
         } else {
             %calls = ( %calls, %$data );
         }
     });
 
-    while (@_) {
+    while (@_ && !$error) {
         my $call = shift;
         my $args = shift;
         $pm->start($call) and next;
+        $pm->finish if $error; # Another call failed while this was waiting to start
         my $key = "$call @$args";
         $key = $call if ( $call eq 'GetTasks' && $self->backend_type eq 'echo' );
         my $data;
@@ -199,14 +203,14 @@ sub _parallel_api_calls {
             my $result = $self->$call(@$args);
             $data = { $key => $result };
         } catch {
-            chomp(my $error = $_);
-            $data = { _error => "$call: $error" };
+            chomp(my $message = $_);
+            $data = { _error => "$call: $message" };
         };
         $pm->finish(0, $data);
     }
     $pm->wait_all_children;
 
-    return { _error => join('; ', @errors) } if @errors;
+    return { _error => $error } if $error;
     return \%calls;
 }
 

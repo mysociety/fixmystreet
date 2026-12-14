@@ -14,6 +14,7 @@ use FixMyStreet;
     has backend_type => ( is => 'ro', default => 'dummy' );
     sub Good { "good $_[1]" }
     sub Bad { die "500 read timeout\n" }
+    sub Slow { sleep 20 }
     sub Killed { kill KILL => $$; sleep 10 }
 }
 
@@ -80,12 +81,22 @@ subtest '_parallel_api_calls' => sub {
     is_deeply $run->(Good => [ 1 ], Bad => [ 1 ]),
         { _error => 'Bad: 500 read timeout' },
         'one failure fails the whole batch';
-    is_deeply $run->(Bad => [ 1 ], Good => [ 1 ], Bad => [ 2 ]),
-        { _error => 'Bad: 500 read timeout; Bad: 500 read timeout' },
-        'all failures are included';
     is_deeply $run->(Good => [ 1 ], Killed => [ 1 ]),
         { _error => 'Killed returned nothing (exit code 0, signal 9)' },
         'child dying without returning anything is a failure';
+
+    my $start = time;
+    is_deeply $run->(Slow => [ 1 ], Bad => [ 1 ], Slow => [ 2 ]),
+        { _error => 'Bad: 500 read timeout' },
+        'only the first failure is returned';
+    cmp_ok time - $start, '<', 10, 'other calls are stopped';
+
+    # Only 10 calls are run at once
+    $start = time;
+    is_deeply $run->(Bad => [ 1 ], map { (Slow => [ $_ ]) } 1..12),
+        { _error => 'Bad: 500 read timeout' },
+        'failure with calls waiting to start';
+    cmp_ok time - $start, '<', 10, 'waiting calls are not made';
 };
 
 done_testing;
