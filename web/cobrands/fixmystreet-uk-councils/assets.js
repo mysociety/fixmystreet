@@ -222,15 +222,6 @@ fixmystreet.assets.banes.rightsofway_stylemap = new OpenLayers.StyleMap({
     })
 });
 
-/* Bexley */
-
-fixmystreet.assets.bexley = {};
-fixmystreet.assets.bexley.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${Unit_No}")
-});
-
 /* Brent */
 
 fixmystreet.assets.brent = {};
@@ -460,12 +451,6 @@ fixmystreet.assets.buckinghamshire.prow_road_not_found = function(layer) {
     fixmystreet.assets.named_select_action_not_found.call(layer);
 };
 
-fixmystreet.assets.buckinghamshire.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${title}")
-});
-
 // The "whole street asset" layer indicates who is responsible for maintaining
 // a road via the 'feature_ty' attribute on features.
 // These are roads that Bucks maintain.
@@ -560,14 +545,6 @@ fixmystreet.assets.buckinghamshire.streetlight_construct_selected_asset_message 
     var extra = '. Only ITEMs maintained by Buckinghamshire Highways are displayed.';
     extra = extra.replace(/ITEM/g, data.name);
     return 'You have selected ' + data.name + ' <b>' + data.id + '</b>' + extra;
-};
-fixmystreet.assets.buckinghamshire.streetlight_asset_found = function(asset) {
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-fixmystreet.assets.buckinghamshire.streetlight_asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
 };
 
 // When the auto-asset selection of a layer occurs, the data for inspections
@@ -837,11 +814,6 @@ fixmystreet.assets.canalrivertrust.portal_not_found = function() {
 /* Central Bedfordshire */
 
 fixmystreet.assets.centralbedfordshire = {};
-fixmystreet.assets.centralbedfordshire.streetlight_stylemap = new OpenLayers.StyleMap({
-    'default': fixmystreet.assets.style_default,
-    'hover': fixmystreet.assets.style_default_hover,
-    'select': fixmystreet.assets.construct_named_select_style("${label}")
-});
 
 fixmystreet.assets.centralbedfordshire.style_default_green = new OpenLayers.Style({
     fillColor: "#55BB00",
@@ -914,15 +886,6 @@ fixmystreet.assets.centralbedfordshire.not_found = function(layer) {
         fixmystreet.message_controller.road_not_found(layer);
     }
 };
-
-/* Cheshire East */
-
-fixmystreet.assets.cheshireeast = {};
-fixmystreet.assets.cheshireeast.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${asset_id}")
-});
 
 /* East Sussex */
 
@@ -1461,20 +1424,6 @@ fixmystreet.assets.lincolnshire.drains_construct_selected_asset_message = functi
 /* Merton */
 
 fixmystreet.assets.merton = {};
-fixmystreet.assets.merton.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${UnitNumber}")
-});
-
-fixmystreet.assets.merton.streetlight_asset_found = function(asset) {
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-fixmystreet.assets.merton.streetlight_asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
-};
 
 fixmystreet.assets.merton.light_selected_message = function(asset) {
     var id = asset.attributes[this.fixmystreet.feature_code] || '';
@@ -1545,45 +1494,6 @@ fixmystreet.assets.merton.park_not_found = function(layer) {
         fixmystreet.body_overrides.remove_only_send();
         layer.fixmystreet.no_asset_msg_id = '#js-not-a-merton-park';
     }
-};
-
-fixmystreet.assets.merton.tree_asset_found = function(asset) {
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-
-fixmystreet.assets.merton.tree_asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
-};
-
-// We have a single message construction function for both
-// the groups and points layers because asset_found and asset_not_found
-// fire for all visible layers when any feature is selected so,
-// even if we had separate functions for each layer, both would fire
-// and the last one would always win.
-fixmystreet.assets.merton.tree_selected_message = function(asset) {
-    var site_name = asset.attributes.SITENAME;
-    if (!site_name) {
-        return;
-    }
-    var descriptor = 'a tree';
-    if (asset.layer.fixmystreet.wfs_feature == "tree_groups") {
-        descriptor = 'trees';
-    }
-    return [
-        'You have selected', descriptor, 'in', site_name + '.'
-    ].join(' ');
-};
-
-fixmystreet.assets.merton.tree_asset_found = function(asset) {
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-
-fixmystreet.assets.merton.tree_asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
 };
 
 // We have a single message construction function for both
@@ -1975,8 +1885,7 @@ fixmystreet.assets.oxfordshire.light_asset_found = function(asset) {
 
 fixmystreet.assets.oxfordshire.light_asset_not_found = function() {
     $("#overlapping_features_msg").addClass('hidden');
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
+    fixmystreet.message_controller.named_asset_not_found.call(this);
 };
 
 /* Peterborough */
@@ -1990,12 +1899,6 @@ fixmystreet.assets.peterborough.trees_relevant = function(options) {
     return options.group === 'Trees' && options.category !== pboro_NEW_TREE_CATEGORY_NAME;
 };
 
-fixmystreet.assets.peterborough.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${UNITNO}")
-});
-
 fixmystreet.assets.peterborough.lighting_asset_details = function() {
     var a = this.attributes;
     return "street: " + a.FULLSTREET + "\n" +
@@ -2008,14 +1911,6 @@ fixmystreet.assets.peterborough.lighting_relevant = function(options) {
     return  ( options.group === 'Street lighting' &&
               options.category !== pboro_UNKNOWN_LIGHT_CATEGORY_NAME
             ) || options.category === "Lighting enquiry";
-};
-fixmystreet.assets.peterborough.lighting_asset_found = function(asset) {
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-fixmystreet.assets.peterborough.lighting_asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
 };
 
 fixmystreet.assets.peterborough.bin_asset_details = function() {
@@ -2215,12 +2110,7 @@ fixmystreet.assets.tfl.asset_found = function(asset) {
             $page.removeClass('js-reporting-page--skip');
         }
     }
-    fixmystreet.message_controller.asset_found.call(this, asset);
-    fixmystreet.assets.named_select_action_found.call(this, asset);
-};
-fixmystreet.assets.tfl.asset_not_found = function() {
-    fixmystreet.message_controller.asset_not_found.call(this);
-    fixmystreet.assets.named_select_action_not_found.call(this);
+    fixmystreet.message_controller.named_asset_found.call(this, asset);
 };
 
 fixmystreet.assets.tfl.construct_selected_asset_message = function(asset) {
@@ -2446,15 +2336,5 @@ fixmystreet.assets.tfl.construct_bus_station_selected_asset_message = function(a
     var message = ['You have selected', this.fixmystreet.asset_item, '<b>' + name + '</b>'];
     return message.join(' ');
 };
-
-
-/* Thamesmead */
-
-fixmystreet.assets.thamesmead = {};
-fixmystreet.assets.thamesmead.streetlight_stylemap = new OpenLayers.StyleMap({
-  'default': fixmystreet.assets.style_default,
-  'hover': fixmystreet.assets.style_default_hover,
-  'select': fixmystreet.assets.construct_named_select_style("${feature_id}")
-});
 
 })();

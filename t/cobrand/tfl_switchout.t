@@ -25,6 +25,7 @@ subtest 'Switch out application form submission' => sub {
         MAPIT_URL => 'http://mapit.uk/',
         COBRAND_FEATURES => {
             tfl_switch_out => { tfl => 1 },
+            open311_email => { tfl => { tsso_waltham => 'email@waltham.example.org' } },
             anonymous_account => { tfl => 'anon' },
         },
         PHOTO_STORAGE_OPTIONS => { UPLOAD_DIR => $UPLOAD_DIR },
@@ -36,7 +37,7 @@ subtest 'Switch out application form submission' => sub {
         $mech->submit_form_ok({ with_fields => {
             asset_location => 'Bromley High Street',
             asset_borough => 'Bromley',
-            asset_site_id => '123/456',
+            asset_site_id => '13/456',
             asset_type => 'Junction',
             latitude => => 51.4021,
             longitude => 0.01578,
@@ -220,7 +221,7 @@ subtest 'Switch out application form submission' => sub {
             });
             like $email_parts[0][0]{'Content-Type'}, qr{multipart/mixed};
             my $date = join('/', $start_date->day, $start_date->month, $start_date->year);
-            is $email_parts[0][0]{'Subject'}, "Switch out application - 123/456 $date";
+            is $email_parts[0][0]{'Subject'}, "Switch out application - 13/456 $date";
             is $email_parts[0][0]{'To'}, 'TfL <switchout@tfl.gov.uk.example.org>';
             like $email_parts[1][0]{'Content-Type'}, qr{multipart/related};
             like $email_parts[2][0]{'Content-Type'}, qr{multipart/alternative};
@@ -300,7 +301,7 @@ subtest 'Switch out application form submission' => sub {
             $mech->submit_form_ok({ with_fields => {
                 asset_location => 'Bromley High Street',
                 asset_borough => 'Bromley',
-                asset_site_id => '123/456',
+                asset_site_id => '13/456',
                 asset_type => 'Junction',
                 latitude => => 51.4021,
                 longitude => 0.01578,
@@ -379,9 +380,9 @@ subtest 'Switch out application form submission' => sub {
                 });
                 like $email_parts[0][0]{'Content-Type'}, qr{multipart/mixed};
                 my $date = join('/', $start_date->day, $start_date->month, $start_date->year);
-                is $email_parts[0][0]{'Subject'}, "Switch out application - 123/456 $date";
+                is $email_parts[0][0]{'Subject'}, "Switch out application - 13/456 $date";
                 is $email_parts[0][0]{'Importance'}, "High";
-                is $email_parts[0][0]{'To'}, 'TfL <switchout@tfl.gov.uk.example.org>';
+                is $email_parts[0][0]{'To'}, 'TfL <switchout@tfl.gov.uk.example.org>, email@waltham.example.org';
             };
         };
     };

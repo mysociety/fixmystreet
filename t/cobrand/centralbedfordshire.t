@@ -21,19 +21,10 @@ $ukc->mock('_fetch_features', sub {
     is $y, 238194, 'Correct latitude';
     return [
         {
-            properties => { streetref1 => 'Road ID' },
+            properties => { usrn => 'Road ID', name => 'A Street, Hyde, Central Bedfordshire' },
             geometry => {
                 type => 'LineString',
                 coordinates => [ [ $x-2, $y+2 ], [ $x+2, $y+2 ] ],
-            }
-        },
-        # regression test to ensure that a closer feature with no streetref1
-        # isn't picked for NSGRef.
-        {
-            properties => { streetref1 => '' },
-            geometry => {
-                type => 'LineString',
-                coordinates => [ [ $x-1, $y-1 ], [ $x+1, $y-1 ] ],
             }
         },
     ];
@@ -90,6 +81,7 @@ FixMyStreet::override_config {
         my $c = CGI::Simple->new($req->content);
         is $c->param('service_code'), 'BRIDGES';
         is $c->param('attribute[NSGRef]'), 'Road ID';
+        is $c->param('attribute[street_name]'), 'A Street, Hyde';
         is $c->param('attribute[title]'),  $report->title;
         (my $c_description = $c->param('attribute[description]')) =~ s/\r\n/\n/g;
         is $c_description, $report->detail . "\n\nUnit ID: Asset 123";
@@ -337,12 +329,16 @@ subtest 'Dashboard CSV extra columns' => sub {
     $report->update_extra_field({ name => 'Type', value => ['Furniture', 'Bin bags'] });
     $report->update_extra_field({ name => 'Issue', value => 'Cobwebs' });
     $report->update_extra_field({ name => 'Location', value => 'Internal' });
+    $report->update_extra_field({ name => 'NSGRef', value => '123' });
+    $report->update_extra_field({ name => 'street_name', value => 'A Road' });
     $report->update;
     my ($cleaning) = $mech->create_problems_for_body(1, $body->id, 'Cleaning Test Report', {
         category => 'Cleaning Contract Reports', cobrand => 'centralbedfordshire',
         latitude => 52.030695, longitude => -0.357033, areas => ',117960,11804,135257,148868,21070,37488,44682,59795,65718,83582,',
     });
     $cleaning->update_extra_field({ name => 'Issue', value => 'Cobwebs' });
+    $cleaning->update_extra_field({ name => 'NSGRef', value => '456' });
+    $cleaning->update_extra_field({ name => 'street_name', value => 'A Street' });
     $cleaning->update;
     FixMyStreet::override_config {
         MAPIT_URL => 'http://mapit.uk/',
@@ -350,14 +346,14 @@ subtest 'Dashboard CSV extra columns' => sub {
         PHOTO_STORAGE_OPTIONS => { UPLOAD_DIR => $UPLOAD_DIR },
     }, sub {
         $mech->get_ok('/dashboard?export=1');
-        $mech->content_contains('"Site Used","Reported As",CRNo,"Fly-tipping location","Fly-tipping types","Cleaning types"');
-        $mech->content_contains('centralbedfordshire,,' . $report->external_id . ',Internal,"Bin bags;Furniture"');
-        $mech->content_contains(',centralbedfordshire,,,,,Cobwebs');
+        $mech->content_contains('"Site Used","Reported As",CRNo,"Fly-tipping location","Fly-tipping types","Cleaning types",USRN,Street');
+        $mech->content_contains('centralbedfordshire,,' . $report->external_id . ',Internal,"Bin bags;Furniture",,123,"A Road"');
+        $mech->content_contains(',centralbedfordshire,,,,,Cobwebs,456,"A Street"');
         FixMyStreet::Script::CSVExport::process(dbh => FixMyStreet::DB->schema->storage->dbh);
         $mech->get_ok('/dashboard?export=1');
-        $mech->content_contains('"Site Used","Reported As",CRNo,"Fly-tipping location","Fly-tipping types","Cleaning types"');
-        $mech->content_contains('centralbedfordshire,,' . $report->external_id . ',Internal,"Bin bags;Furniture"');
-        $mech->content_contains(',centralbedfordshire,,,,,Cobwebs');
+        $mech->content_contains('"Site Used","Reported As",CRNo,"Fly-tipping location","Fly-tipping types","Cleaning types",USRN,Street');
+        $mech->content_contains('centralbedfordshire,,' . $report->external_id . ',Internal,"Bin bags;Furniture",,123,"A Road"');
+        $mech->content_contains(',centralbedfordshire,,,,,Cobwebs,456,"A Street"');
     }
 };
 
