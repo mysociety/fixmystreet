@@ -132,6 +132,7 @@ my ($existing_missed_collection_report2) = $mech->create_problems_for_body(1, $b
 });
 $existing_missed_collection_report2->set_extra_fields(
     { name => 'service_item_name', value => 'PA-55' } );
+$existing_missed_collection_report2->set_extra_metadata(external_status_code => 'Not Put Out');
 $existing_missed_collection_report2->update;
 $existing_missed_collection_report2->add_to_comments(
     {
@@ -212,7 +213,7 @@ FixMyStreet::override_config {
             'A green recycling box collection has already been reported as missed');
         $mech->content_contains('Reported on: Sunday 31 March 2024');
         $mech->content_contains('Will be completed by: Tuesday 2 April 2024');
-        $mech->content_contains('Preexisting <strong>bold</strong> comment');
+        $mech->content_contains('Not Put Out');
 
         subtest 'service_sort sorts correctly' => sub {
             my $cobrand = FixMyStreet::Cobrand::Bexley->new;
@@ -276,7 +277,7 @@ FixMyStreet::override_config {
                         open              => 1,
                         reported          => DateTime->new(year => 2024, month => 3, day => 29, hour => 1),
                         will_be_completed => '',
-                        latest_comment    => '',
+                        latest_comment    => undef,
                     },
                     report_locked_out => 0,
                     report_locked_out_reason => '',
@@ -300,7 +301,7 @@ FixMyStreet::override_config {
                         open              => 1,
                         reported          => DateTime->new(year => 2024, month => 3, day => 31, hour => 1),
                         will_be_completed => DateTime->new(year => 2024, month => 4, day => 2, hour => 1),
-                        latest_comment    => 'Preexisting <strong>bold</strong> comment',
+                        latest_comment    => 'Not Put Out',
                     },
                     report_locked_out => 0,
                     report_locked_out_reason => '',
