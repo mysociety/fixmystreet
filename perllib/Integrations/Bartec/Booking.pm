@@ -106,6 +106,9 @@ sub find_available_slots {
         # workpacks for the same date, we only take the first into account
         next if $workpack->{WorkPackDate} eq ( $last_workpack_date // '' );
 
+        # Ignore Christmas dates 2026 - FD-8027
+        next if $workpack->{WorkPackDate} =~ /^2026-12-[23]|^2027-01-0[1-3]/;
+
         # Only include if max jobs not already reached
         if ($cls->check_slot_available($workpack->{WorkPackDate}, bartec => $bartec)) {
             push @available_slots, {
