@@ -385,6 +385,10 @@ legend,
     display: inline;
     font-weight: normal;
   }
+
+  p, ul, ol {
+      font-weight: normal;
+  }
 }
 
 .form-control {
