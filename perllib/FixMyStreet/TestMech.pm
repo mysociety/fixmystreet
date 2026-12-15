@@ -112,7 +112,9 @@ sub log_in_ok {
     my $username = shift;
 
     # Staff extra for Kingston but doesn't hurt anyone else
-    $mech->get_ok('/auth?staff=1'); # Doing this here so schema cobrand set appropriately (for e.g. TfL password setting)
+    # Similarly, Canal River Trust don't show the login form by default
+    # so requires show_login_form to be set
+    $mech->get_ok('/auth?staff=1&show_login_form=1'); # Doing this here so schema cobrand set appropriately (for e.g. TfL password setting)
 
     $username = $mech->uniquify_email($username, (caller)[1]);
     my $user = $mech->create_user_ok($username);

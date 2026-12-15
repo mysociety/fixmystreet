@@ -4,7 +4,11 @@
 <h1>
     [% loc('Sign in') %]
     <small>
+      [% IF c.cobrand.moniker == 'canalrivertrust' %]
+        [% loc('or create an account') %]
+      [% ELSE %]
         [% tprintf(loc('or <a href="%s">create an account</a>'), '/auth/create') %]
+      [% END %]
     </small>
 </h1>
 [% END %]
@@ -36,7 +40,11 @@
           <img class="mygovscot-img" src="/cobrands/fixmystreet/images/mygovscot-myaccount-logo.svg" alt="" aria-hidden="true" role="decoration" width="120">
         [% END %]
         <button name="social_sign_in" value="oidc" class="btn btn--block btn--social btn--oidc">
+         [% IF c.cobrand.moniker == 'canalrivertrust' %]
+            [% loc('Sign in or create account') %]
+         [% ELSE %]
             [% tprintf(loc('Sign in with %s'), oidc_config.display_name) %]
+         [% END %]
         </button>
       </div>
     [% END %]
@@ -51,6 +59,7 @@
 </form>
 [% END %]
 
+[% IF c.cobrand.moniker != 'canalrivertrust' OR c.req.params.show_login_form OR oauth_need_email %]
 <form action="/auth" method="post" name="general_auth" class="validate">
     <input type="hidden" name="r" value="[% c.req.params.r | html %]">
 
@@ -82,6 +91,7 @@
     </div>
 
 </form>
+[% END %]
 
 [% INCLUDE 'footer.html' %]
 

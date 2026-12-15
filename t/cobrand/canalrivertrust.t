@@ -367,8 +367,10 @@ subtest 'open311_update_missing_data' => sub {
 
 FixMyStreet::override_config {
     ALLOWED_COBRANDS => [ 'canalrivertrust' ],
+    MAPIT_URL        => 'http://mapit.uk/',
     COBRAND_FEATURES => {
         contact_us_url => { canalrivertrust => 'https://crt.example.org/contact' },
+        oidc_login => { canalrivertrust => { auth_uri => 'sso@example.com' } },
     },
 }, sub {
     subtest 'FAQ contact links use contact_us_url' => sub {
@@ -377,6 +379,28 @@ FixMyStreet::override_config {
         my @links = grep { $_->url eq 'https://crt.example.org/contact' } $mech->links;
         is @links, 4, 'FAQ and sidebar link to contact_us_url';
     };
+
+    subtest 'User login only by single-sign on' => sub {
+        $mech->log_out_ok;
+        $mech->get_ok('/auth');
+        $mech->content_contains('Sign in or create account', 'SSO sign on available');
+        $mech->content_lacks('Sign in with a password', 'FMS login removed');
+        $mech->content_lacks('Email me a link', 'FMS login options removed');
+    };
+
+    subtest 'User login only by single-sign on in reporting process' => sub {
+        $mech->get_ok('/report/new?longitude=-2.2458&latitude=51.86506');
+        $mech->content_contains('Sign in or create account', 'SSO sign on available');
+        $mech->content_lacks('Log in with email', 'FMS login removed');
+    };
+
+    subtest 'User login only by single-sign on in update process' => sub {
+        my $report = FixMyStreet::DB->resultset('Problem', { status => 'confirmed' })->order_by('-id')->first;
+        $mech->get_ok( '/report/' . $report->id );
+        $mech->content_contains('Sign in or create account', 'SSO sign on available');
+        $mech->content_lacks('Log in with email', 'FMS login removed');
+    };
+
 };
 
 sub _fetch_features_mock {

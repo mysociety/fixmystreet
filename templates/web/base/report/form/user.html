@@ -24,7 +24,11 @@
       <img class="mygovscot-img" src="/cobrands/fixmystreet/images/mygovscot-myaccount-logo.svg" alt="" aria-hidden="true" role="decoration" width="120">
     [% END %]
     <button name="social_sign_in" id="oidc_sign_in" value="oidc" class="btn btn--block btn--social btn--oidc">
+      [% IF c.cobrand.moniker == 'canalrivertrust' %]
+        [% loc('Sign in or create account') %]
+      [% ELSE %]
         [% tprintf(loc('Sign in with %s'), c.cobrand.feature('oidc_login').display_name) %]
+      [% END %]
     </button>
   [% END %]
   [% IF c.config.TWITTER_KEY %]
@@ -33,11 +37,13 @@
         [% loc('Log in with Twitter') %]
     </button>
   [% END %]
+  [% IF c.cobrand.moniker != 'canalrivertrust' %]
     <button type="button" class="btn btn--block hidden-nojs js-reporting-page--next[% IF type != 'report' %] js-new-report-user-show[% END %]">[%
         c.cobrand.sms_authentication ? loc('Log in with email/text') : loc('Log in with email')
     %]</button>
   [% IF c.cobrand.moniker == 'brent' %]
     <small>Receive updates and view your reports</small>
+  [% END %]
   [% END %]
 [% END %]
 [% IF type == 'report' %]
