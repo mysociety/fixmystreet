@@ -185,8 +185,6 @@ sub lookup_site_code_config {
 sub open311_update_missing_data {
     my ($self, $row, $h, $contact) = @_;
 
-    return if $contact->email =~ /Jadu/;
-
     # Reports made via the app probably won't have a NSGRef because we don't
     # display the road layer. We always look it up anyway to get the street name.
     if (my $road = $self->lookup_site_code($row)) {

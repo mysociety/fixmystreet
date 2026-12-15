@@ -101,13 +101,6 @@ sub about_you {
             my $current_subscription
                 = $form->c->cobrand->garden_current_subscription;
 
-            # Check if already verified
-            my $ref = uc $form->saved_data->{customer_reference};
-            if ( $ref eq $current_subscription->{customer_ref} ) {
-                $form->saved_data->{name} = $first_name . ' ' . $last_name;
-                return $args{next_page};
-            }
-
             my $first_letter = substr(uc($first_name), 0, 1);
             my $current_first_letter = substr(uc($current_subscription->{customer_first_name}), 0, 1);
             my $name_verified
@@ -119,18 +112,22 @@ sub about_you {
 
                 $form->saved_data->{customer_external_ref}
                     = $current_subscription->{customer_external_ref};
-                $form->saved_data->{verified_by} = 'name';
+                $form->saved_data->{verified_by} ||= 'name';
 
                 return $args{next_page};
 
             } elsif ( $form->isa('FixMyStreet::App::Form::Waste::Garden::Renew::Bexley') ) {
-                # Can continue renewal flow, but because not verified, do not
-                # use current subscription details; instead set renewal up as
-                # new subscription
+                # Can continue renewal flow, but because name not verified, do
+                # not use current subscription details; instead set renewal up
+                # as new subscription
                 $form->saved_data->{name} = $first_name . ' ' . $last_name;
 
                 $form->saved_data->{renew_as_new_subscription} = 1;
 
+                return $args{next_page};
+
+            } elsif (($form->saved_data->{verified_by} || '') eq 'reference') {
+                $form->saved_data->{name} = $first_name . ' ' . $last_name;
                 return $args{next_page};
 
             } else {

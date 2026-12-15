@@ -1,5 +1,6 @@
 package Open311::GetUpdates;
 
+use List::MoreUtils qw(natatime);
 use Moo;
 extends 'Open311::UpdatesBase';
 
@@ -35,12 +36,17 @@ sub update_reports {
     my ( $self, $reports ) = @_;
     return unless @$reports;
 
-    my $requests = $self->current_open311->get_service_requests( {
-        report_ids => [ map { $_->external_id } @$reports ],
-    } );
+    my $it = natatime 500, @$reports;
+    my @requests;
+    while (my @batch = $it->()) {
+        my $requests = $self->current_open311->get_service_requests( {
+            report_ids => [ map { $_->external_id } @batch ],
+        } );
+        push @requests, @$requests;
+    }
 
     $self->ext_to_int_map({ map { $_->external_id => $_ } @$reports });
-    for my $request (@$requests) {
+    for my $request (@requests) {
         $request->{description} = $request->{status_notes};
 
         my $p = $self->find_problem($request) or next;

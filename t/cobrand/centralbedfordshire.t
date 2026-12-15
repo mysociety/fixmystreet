@@ -18,7 +18,7 @@ use_ok 'FixMyStreet::Cobrand::CentralBedfordshire';
 my $ukc = Test::MockModule->new('FixMyStreet::Cobrand::UKCouncils');
 $ukc->mock('_fetch_features', sub {
     my ($self, $cfg, $x, $y) = @_;
-    is $y, 238194, 'Correct latitude';
+    is 1, ($y == 238194 || $y == 238726), 'Correct latitude';
     return [
         {
             properties => { usrn => 'Road ID', name => 'A Street, Hyde, Central Bedfordshire' },
@@ -152,6 +152,10 @@ FixMyStreet::override_config {
 
         $report_flytipping->discard_changes;
         is $report_flytipping->state, 'closed';
+        my $req = Open311->test_req_used;
+        my $c = CGI::Simple->new($req->content);
+        is $c->param('attribute[NSGRef]'), 'Road ID';
+        is $c->param('attribute[street_name]'), 'A Street, Hyde';
 
         my $comments = $report_flytipping->comments;
         is $comments->count, 1;

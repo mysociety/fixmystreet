@@ -1242,7 +1242,7 @@ FixMyStreet::override_config {
                     );
 
                     $mech->submit_form_ok({ with_fields => {
-                        verifications_first_name => 'Ferrety',
+                        verifications_first_name => 'Verity',
                         verifications_last_name => 'Wright',
                         email => 'hmm@example.org',
                         phone => '+4407111111111',
@@ -1275,7 +1275,7 @@ FixMyStreet::override_config {
                         customer_external_ref => 'CUSTOMER_123',
                         verified_by => 'reference',
                     );
-                    is $renew_report->name, 'Ferrety Wright';
+                    is $renew_report->name, 'Verity Wright';
                     is $renew_report->user->email, 'hmm@example.org';
                     is $renew_report->get_extra_metadata('phone'), '+4407111111111';
                     is $renew_report->uprn, $uprn;
@@ -1314,7 +1314,7 @@ FixMyStreet::override_config {
                     } });
 
                     $mech->submit_form_ok({ with_fields => {
-                        verifications_first_name => 'Ferrety',
+                        verifications_first_name => 'Verity',
                         verifications_last_name => 'Wright',
                         email => 'hmm@example.org',
                         phone => '+4407111111111',
@@ -1347,7 +1347,7 @@ FixMyStreet::override_config {
                         verified_by => 'reference',
                         ref_type => 'apn',
                     );
-                    is $renew_report->name, 'Ferrety Wright';
+                    is $renew_report->name, 'Verity Wright';
                     is $renew_report->user->email, 'hmm@example.org';
                     is $renew_report->get_extra_metadata('phone'), '+4407111111111';
                     is $renew_report->uprn, $uprn;
@@ -1428,7 +1428,7 @@ FixMyStreet::override_config {
                     );
 
                     $mech->submit_form_ok({ with_fields => {
-                        verifications_first_name => 'Ferrety',
+                        verifications_first_name => 'Verity',
                         verifications_last_name => 'Wright',
                         email => 'hmm@example.org',
                     } });
@@ -1597,7 +1597,7 @@ FixMyStreet::override_config {
                         qr/Renew your brown wheelie bin subscription/,
                         'Renewal link available';
 
-                    subtest 'with correct customer ref' => sub {
+                    subtest 'with correct customer ref and name' => sub {
                         $mech->get_ok("/waste/$uprn/garden_renew");
                         $mech->submit_form_ok(
                             {   with_fields => {
@@ -1606,6 +1606,12 @@ FixMyStreet::override_config {
                                 },
                             },
                         );
+
+                        $mech->submit_form_ok({ with_fields => {
+                            verifications_first_name => 'Verity',
+                            verifications_last_name => 'Wright',
+                            email => 'ferrety@wright.com',
+                        }});
 
                         like $mech->content, qr/name="current_bins.*value="2"/s,
                             'Current bins pre-populated';

@@ -654,12 +654,6 @@ sub _open_and_missed_reports {
             $service_item_name = _parent_for_container($service_item_name);
             next if $hash->{$service_item_name};
 
-            my $latest_comment
-                = $report->comments->search(
-                    {},
-                    { order_by => { -desc => 'id' } },
-            )->first;
-
             my $report_details = {
                 id          => $report->id,
                 external_id => $report->external_id,
@@ -674,8 +668,7 @@ sub _open_and_missed_reports {
                     !$ws->{WorksheetEscallatedDate} || $ws->{WorksheetEscallatedDate} eq WHITESPACE_UNDEF_DATE ?
                     '' : DateTime::Format::W3CDTF->parse_datetime($ws->{WorksheetEscallatedDate})
                 ),
-                latest_comment =>
-                    ( $latest_comment ? $latest_comment->text : '' ),
+                latest_comment => $report->get_extra_metadata('external_status_code'),
             };
 
             $hash->{$service_item_name} = $report_details;
