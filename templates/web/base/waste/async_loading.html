@@ -1,7 +1,9 @@
 [% PROCESS 'waste/header.html' %]
 
-[% IF c.cobrand.moniker != 'sutton' %]
-    <h1 class="govuk-heading-xl">Your bin days</h1>
+[% IF c.cobrand.moniker == 'bexley' %]
+  <h1 class="govuk-heading-xl">Your rubbish & recycling services</h1>
+[% ELSIF c.cobrand.moniker != 'sutton' %]
+  <h1 class="govuk-heading-xl">Your bin days</h1>
 [% END %]
 
 <div class="waste__collections">
