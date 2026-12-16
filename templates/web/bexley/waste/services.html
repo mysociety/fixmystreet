@@ -6,8 +6,17 @@
     A [% unit.service_name FILTER lower %] delivery request has been made. Check status below:
     <ul>
       <li>Reported on: [% unit.delivery_details.reported ? date.format(unit.delivery_details.reported) : 'N/A' %]</li>
-      <li>Will be completed by: [% unit.delivery_details.will_be_completed ? date.format(unit.delivery_details.will_be_completed) : 'N/A' %]</li>
-      <li>Action: [% unit.delivery_details.latest_comment || 'Delivery pending' %]</li>
+     [% IF unit.delivery_details.completed %]
+      <li>Completed on: [% date.format(unit.delivery_details.completed) %]</li>
+      [% IF unit.delivery_details.latest_comment %]
+       <li>Action: [% unit.delivery_details.latest_comment %]</li>
+      [% END %]
+     [% ELSE %]
+      [% IF unit.delivery_details.will_be_completed %]
+       <li>Will be completed by: [% date.format(unit.delivery_details.will_be_completed) %]</li>
+      [% END %]
+      <li>Action: Delivery pending</li>
+     [% END %]
     </ul>
   </span>
 [% END %]
@@ -17,8 +26,17 @@
     A [% unit.service_name FILTER lower %] collection request has been made. Check status below:
     <ul>
       <li>Reported on: [% unit.removal_details.reported ? date.format(unit.removal_details.reported) : 'N/A' %]</li>
-      <li>Will be completed by: [% unit.removal_details.will_be_completed ? date.format(unit.removal_details.will_be_completed) : 'N/A' %]</li>
-      <li>Action: [% unit.removal_details.latest_comment || 'Removal pending. Please make sure your bin is available for removal' %]</li>
+     [% IF unit.removal_details.completed %]
+      <li>Completed on: [% date.format(unit.removal_details.completed) %]</li>
+      [% IF unit.removal_details.latest_comment %]
+       <li>Action: [% unit.removal_details.latest_comment %]</li>
+      [% END %]
+     [% ELSE %]
+      [% IF unit.removal_details.will_be_completed %]
+       <li>Will be completed by: [% date.format(unit.removal_details.will_be_completed) %]</li>
+      [% END %]
+      <li>Action: Removal pending. Please make sure your bin is available for removal</li>
+     [% END %]
     </ul>
   </span>
 [% END %]
