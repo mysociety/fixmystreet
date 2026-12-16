@@ -545,7 +545,7 @@ FixMyStreet::override_config {
                         'Renewal link instead';
 
                     $mech->get_ok("/waste/$uprn/garden_modify");
-                    like $mech->text, qr/Your bin days/,
+                    like $mech->text, qr/Your rubbish & recycling services/,
                         'garden_modify redirects to bin days';
                 };
 
