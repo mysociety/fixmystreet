@@ -1,5 +1,5 @@
 <!-- user_loggedout.html -->
-
+[% RETURN IF c.cobrand.moniker == 'canalrivertrust' AND c.cobrand.social_auth_enabled %]
 <div id="form_sign_in">
     [% PROCESS 'report/form/private_details.html' %]
     <h2 class="hidden-js">[% tprintf(loc("Do you have a %s password?", "%s is the site name"), site_name) %]</h2>
