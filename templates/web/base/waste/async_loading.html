@@ -10,7 +10,11 @@
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-full text-centered">
         <img id="loading-indicator" aria-hidden="true" src="/i/loading.svg" alt="Loading...">
-        <h2>Loading your bin days...</h2>
+        [% IF c.cobrand.moniker == 'bexley' %]
+          <h2>Loading your services...</h2>
+        [% ELSE %]
+          <h2>Loading your bin days...</h2>
+        [% END %]
       </div>
     </div>
 </div>
