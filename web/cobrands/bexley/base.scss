@@ -104,3 +104,21 @@ ol.big-numbers > li:before {
         }
     }
 }
+
+.govuk-grid-column-one-third > .aside {
+    border-top: 5px solid $fuchsia;
+    background-color: #f6f6f6;
+    padding: 0 20px 1px;
+  }
+
+.govuk-grid-column-one-third > .aside ul {
+    margin-left: 0;
+}
+
+.govuk-grid-column-one-third > .aside li {
+    list-style-type: none;
+}
+
+.govuk-grid-column-one-third > .aside h3 {
+    font-weigth: bold;
+}
