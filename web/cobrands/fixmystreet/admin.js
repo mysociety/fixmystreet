@@ -93,6 +93,7 @@ $(function(){
             });
             $perms.css('color', '#666');
             $perms.find('a').css('color', '#666');
+            $perms.find('.js-hide-when-role').hide();
             $perms.find('input').each(function() {
                 this.checked = selected_perms[this.name] || false;
             });
@@ -100,6 +101,7 @@ $(function(){
         } else {
             $perms.css('color', '');
             $perms.find('a').css('color', '');
+            $perms.find('.js-hide-when-role').show();
             $perms.find('input').each(function() {
                 this.checked = this.hasAttribute('checked');
             });
