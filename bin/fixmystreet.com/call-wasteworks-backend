@@ -17,6 +17,8 @@ use Getopt::Long::Descriptive;
 use JSON::MaybeXS;
 use Storable qw(store_fd);
 use Fcntl qw(:flock);
+use Try::Tiny;
+use UUID::Tiny;
 use Integrations::Echo;
 use Integrations::Bartec;
 use Integrations::Whitespace;
@@ -39,25 +41,33 @@ my ($opts, $usage) = describe_options(
 $usage->die if $opts->help;
 $usage->die unless $opts->cobrand && $opts->calls && $opts->backend;
 
-# Doing it this way, rather than creating the cobrand object and calling
-# feature() is much quicker for a command line script
-my $features = FixMyStreet->config('COBRAND_FEATURES');
-my $cfg = $features->{$opts->backend}->{$opts->cobrand};
-
-my $class = $integration_classes->{$opts->backend};
-my $integration = $class->new(%$cfg);
-
+# Open this before doing anything that might fail, so that
+# any failure can be stored for the caller to pick up
 my $fd;
 if ($opts->out) {
     open($fd, ">", $opts->out) or die;
     flock($fd, LOCK_EX | LOCK_NB) or die;
 }
 
-use UUID::Tiny;
-my $c = $opts->calls;
-$c =~ s/UUID/'"' . UUID::Tiny::create_uuid_as_string . '"'/e;
-my $calls = decode_json($c);
-$calls = $integration->_parallel_api_calls(@$calls);
+my $calls;
+try {
+    # Doing it this way, rather than creating the cobrand object and calling
+    # feature() is much quicker for a command line script
+    my $features = FixMyStreet->config('COBRAND_FEATURES');
+    my $cfg = $features->{$opts->backend}->{$opts->cobrand};
+
+    my $class = $integration_classes->{$opts->backend};
+    my $integration = $class->new(%$cfg);
+
+    my $c = $opts->calls;
+    $c =~ s/UUID/'"' . UUID::Tiny::create_uuid_as_string . '"'/e;
+    $calls = decode_json($c);
+    $calls = $integration->_parallel_api_calls(@$calls);
+} catch {
+    chomp(my $error = $_);
+    $calls = { _error => $error };
+};
+
 if ($fd) {
     store_fd($calls, $fd);
     flock($fd, LOCK_UN);

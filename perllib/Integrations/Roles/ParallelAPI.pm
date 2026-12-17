@@ -15,6 +15,7 @@ background (relying on the parent to deal with 'please wait' pages).
 
 package Integrations::Roles::ParallelAPI;
 use Moo::Role;
+use utf8;
 use JSON::MaybeXS;
 use Parallel::ForkManager;
 use Storable qw(retrieve_fd retrieve);
@@ -24,6 +25,14 @@ use Try::Tiny;
 use Fcntl qw(:flock);
 
 has sample_data => ( is => 'ro', default => 0 );
+
+=head2 max_batch_time
+
+The maximum time, in seconds, that a batch of calls can take.
+
+=cut
+
+has max_batch_time => ( is => 'ro', default => 60 );
 
 =head2 call_api
 
@@ -40,6 +49,10 @@ an array ref.
 It returns either the data (if not sent to background, or if the data is now
 available) or detaches immediately to show the current template (which should
 have a please loading message and auto-reload).
+
+If any call in the batch fails, the whole batch is treated as a failure, nothing
+is cached, and we detach to show an error page. This applies to both foreground
+and background calls.
 
 =cut
 
@@ -59,7 +72,7 @@ sub call_api {
     my $outdir = FixMyStreet->config('WASTEWORKS_BACKEND_TMP_DIR');
     mkdir($outdir) unless -d $outdir;
     my $tmp = $outdir . "/" . md5_hex("$key $calls");
-    if (-e $tmp && _uncleared_file($tmp)) {
+    if (-e $tmp && $self->_uncleared_file($tmp)) {
         unlink($tmp);
     }
 
@@ -113,12 +126,17 @@ sub call_api {
             my $cmd = join(" ", @cmd);
             system($cmd);
         } else {
-            # uncoverable statement
             system(@cmd);
-            $data = retrieve($tmp);
+            try {
+                $data = retrieve($tmp);
+            };
+            $data ||= { _error => 'No readable results from backend script' };
             unlink $tmp; # don't want to inadvertently cache forever
         }
     }
+
+    $self->_show_call_error($c, "[$cobrand] call_api $key failed: $data->{_error}")
+        if $data && $data->{_error};
 
     if ($data) {
         $c->waste_cache_set($key, $data);
@@ -134,52 +152,108 @@ sub call_api {
     return $data;
 }
 
+=head2 _show_call_error
+
+Detaches to the generic error page, with a user-friendly message.
+
+=cut
+
+sub _show_call_error {
+    my ($self, $c, $internal_message) = @_;
+
+    $c->stash->{title} = 'Temporarily unavailable';
+    $c->stash->{header_class} = 'blank';
+    $c->stash->{internal_message} = $internal_message;
+    $c->response->header('X-Custom-Error-Provided' => 'yes');
+    $c->detach('/page_error', [ 'Sorry, we can’t load your details right now. Please try again later.', 503 ]);
+}
+
 =head2 _parallel_api_calls
 
 This uses L<Parallel::ForkManager> to actually fork and make the requested API
 calls. Called either directly (if running in tests) or from the external script
 called by call_api.
 
+Returns a hashref of results, or if any of the calls failed, a hashref with only
+an C<_error> key. Once one call fails, or the batch has taken longer than
+C<max_batch_time>, the others are stopped.
+
 =cut
 
 sub _parallel_api_calls {
     my $self = shift;
 
-    my %calls;
+    my (%calls, %running, $error);
     # uncoverable branch false
     my $pm = Parallel::ForkManager->new(FixMyStreet->test_mode || $self->sample_data ? 0 : 10);
+    $pm->set_waitpid_blocking_sleep(0.1); # Default is to check once a second
+    my $fail = sub {
+        $error = shift;
+        # If not forking, the running process would be us
+        kill TERM => $pm->running_procs if $pm->max_procs;
+    };
+    $pm->run_on_start(sub {
+        my ($pid, $ident) = @_;
+        $running{$pid} = $ident;
+    });
     $pm->run_on_finish(sub {
         my ($pid, $exit_code, $ident, $exit_signal, $core_dump, $data) = @_;
-        %calls = ( %calls, %$data );
+        delete $running{$pid};
+        return if $error; # Already failed, this is one we have stopped
+        # No data if the child died without managing to return anything
+        $data ||= { _error => "$ident returned nothing (exit code $exit_code, signal $exit_signal)" };
+        if ($data->{_error}) {
+            $fail->($data->{_error});
+        } else {
+            %calls = ( %calls, %$data );
+        }
     });
 
-    while (@_) {
+    local $SIG{ALRM} = sub {
+        return if $error;
+        $fail->("Timed out after " . $self->max_batch_time . "s waiting for " . join(', ', sort values %running));
+    };
+    alarm $self->max_batch_time if $pm->max_procs;
+
+    while (@_ && !$error) {
         my $call = shift;
         my $args = shift;
-        $pm->start and next;
-        my $result = $self->$call(@$args);
+        $pm->start($call) and next;
+        $pm->finish if $error; # Another call failed while this was waiting to start
         my $key = "$call @$args";
         $key = $call if ( $call eq 'GetTasks' && $self->backend_type eq 'echo' );
-        $pm->finish(0, { $key => $result });
+        my $data;
+        try {
+            my $result = $self->$call(@$args);
+            $data = { $key => $result };
+        } catch {
+            chomp(my $message = $_);
+            $data = { _error => "$call: $message" };
+        };
+        $pm->finish(0, $data);
     }
     $pm->wait_all_children;
+    alarm 0 if $pm->max_procs; # Cancel the timer
 
+    return { _error => $error } if $error;
     return \%calls;
 }
 
 =head2 _uncleared_file
 
-Return a positive if a file is over a minute old
+Return a positive if a file is too old for its batch to still be running. This
+is a bit longer than the maximum batch time, so that a batch that times out has
+the chance to store that.
 
 =cut
 
 sub _uncleared_file {
-    my $file = shift;
+    my ($self, $file) = @_;
 
     my $time = time;
     my @stat = stat($file);
 
-    if (($time - $stat[9]) > 60) {
+    if (($time - $stat[9]) > $self->max_batch_time + 5) {
         return 1;
     }
 }

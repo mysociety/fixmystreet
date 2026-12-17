@@ -7,17 +7,18 @@ use DateTime::Format::W3CDTF;
 use Memcached;
 use Moo;
 use FixMyStreet;
-use Time::HiRes;
 
 with 'Integrations::Roles::SOAP';
 with 'Integrations::Roles::ParallelAPI';
 with 'FixMyStreet::Roles::Syslog';
+with 'Integrations::Roles::LogCalls';
 
 has attr => ( is => 'ro', default => 'http://bartec-systems.com/' );
 has action => ( is => 'lazy', default => sub { $_[0]->attr . "/Service/" } );
 has username => ( is => 'ro' );
 has password => ( is => 'ro' );
 has url => ( is => 'ro' );
+has timeout => ( is => 'ro', default => 10 ); # Seconds to wait for a response
 has auth_url => ( is => 'ro' );
 
 has log_ident => (
@@ -38,7 +39,7 @@ has endpoint => (
         my $self = shift;
         $ENV{PERL_LWP_SSL_CA_PATH} = '/etc/ssl/certs' unless $ENV{DEV_USE_SYSTEM_CA_PATH};
         SOAP::Lite->soapversion(1.2);
-        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url);
+        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->url, timeout => $self->timeout);
         return $soap;
     },
 );
@@ -49,7 +50,7 @@ has auth_endpoint => (
         my $self = shift;
         $ENV{PERL_LWP_SSL_CA_PATH} = '/etc/ssl/certs' unless $ENV{DEV_USE_SYSTEM_CA_PATH};
         SOAP::Lite->soapversion(1.2);
-        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->auth_url);
+        my $soap = SOAP::Lite->on_action( sub { $self->action . $_[1]; } )->proxy($self->auth_url, timeout => $self->timeout);
         return $soap;
     },
 );
@@ -74,13 +75,10 @@ sub call {
     require SOAP::Lite;
     @params = make_soap_structure_with_attr(@params);
 
-    my $start = Time::HiRes::time();
-    my $som = $self->endpoint->call(
+    my $som = $self->log_call({ call => $method }, sub { $self->endpoint->call(
         SOAP::Data->name($method)->attr({ xmlns => $self->attr }),
         @params
-    );
-    my $time = Time::HiRes::time() - $start;
-    $self->log("$method took $time seconds");
+    ) });
 
     my $res = $som->result;
     $res->{SOM} = $som;
@@ -92,10 +90,10 @@ sub Authenticate {
 
     require SOAP::Lite;
     my @params = make_soap_structure_with_attr(user => $self->username, password => $self->password);
-    my $res = $self->auth_endpoint->call(
+    my $res = $self->log_call({ call => 'Authenticate' }, sub { $self->auth_endpoint->call(
         SOAP::Data->name("Authenticate")->attr({ xmlns => $self->attr }),
         @params
-    );
+    ) });
     $res = $res->result;
     return $res;
 }

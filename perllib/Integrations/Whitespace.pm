@@ -14,11 +14,11 @@ use strict;
 use warnings;
 use Moo;
 use Data::Dumper;
-use Time::HiRes;
 
 with 'Integrations::Roles::SOAP';
 with 'Integrations::Roles::ParallelAPI';
 with 'FixMyStreet::Roles::Syslog';
+with 'Integrations::Roles::LogCalls';
 
 has log_ident => (
     is => 'ro',
@@ -36,6 +36,7 @@ has attr => ( is => 'ro', default => 'http://webservices.whitespacews.com/' );
 has username => ( is => 'ro' );
 has password => ( is => 'ro' );
 has url => ( is => 'ro' );
+has timeout => ( is => 'ro', default => 10 ); # Seconds to wait for a response
 
 has endpoint => (
     is => 'lazy',
@@ -46,7 +47,7 @@ has endpoint => (
 
         SOAP::Lite->new(
             soapversion => 1.1,
-            proxy => $self->url,
+            proxy => [ $self->url, timeout => $self->timeout ],
             default_ns => $self->attr,
             on_action => sub { $self->attr . $_[1] }
         );
@@ -91,16 +92,12 @@ sub call {
     SOAP::Lite->soapversion(1.1);
 
     @params = make_soap_structure(@params);
-    my $start = Time::HiRes::time();
-    my $som = $self->endpoint->call(
+    my $som = $self->log_call({ call => $method, info => $log_info }, sub { $self->endpoint->call(
         $method => @params,
         $self->security
-    );
+    ) });
 
     SOAP::Lite->soapversion(1.2);
-
-    my $time = Time::HiRes::time() - $start;
-    $self->log("$method $log_info call took $time seconds");
 
     # TODO: Better error handling
     die $som->faultstring if ($som->fault);

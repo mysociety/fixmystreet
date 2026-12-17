@@ -32,15 +32,16 @@ Sys::Syslog::setlogsock('unix');
 # Syslog has a global ident, which we use to send to different outputs, so we
 # call openlog on each log to make sure the ident is the correct one. We are
 # not using `ndelay`, so only one connection should be made, at the first log.
+# A different ident to the default can be provided.
 sub log {
-    my ($self, $str) = @_;
+    my ($self, $str, $ident) = @_;
 
     if (ref $str) {
         $str = _redact($str);
         $str = Dumper($str);
     }
 
-    my $ident = $self->log_ident or return;
+    $ident ||= $self->log_ident or return;
     my $opts = '';
     my $facility = 'local6';
     Sys::Syslog::openlog($ident, $opts, $facility);
