@@ -456,7 +456,7 @@ FixMyStreet::override_config {
 
         check_extra_data_post_confirm($new_report);
 
-        $mech->content_contains('We will aim to deliver your garden waste bin ');
+        $mech->content_contains('we will deliver your new bin.');
         $mech->content_like(qr#/waste/12345">Show upcoming#, "contains link to bin page");
 
         FixMyStreet::Script::Reports::send();
@@ -789,7 +789,7 @@ FixMyStreet::override_config {
 
         check_extra_data_post_confirm($new_report);
 
-        $mech->content_contains('We will aim to deliver your garden waste bin ');
+        $mech->content_contains('we will deliver your new bin.');
         $mech->content_like(qr#/waste/12345">Show upcoming#, "contains link to bin page");
 
         $mech->clear_emails_ok;
@@ -842,7 +842,7 @@ FixMyStreet::override_config {
 
         check_extra_data_post_confirm($new_report);
 
-        $mech->content_contains('We will aim to deliver your garden waste sacks ');
+        $mech->content_contains('we will deliver your new sacks.');
         $mech->content_like(qr#/waste/12345">Show upcoming#, "contains link to bin page");
 
         $mech->clear_emails_ok;
@@ -1000,7 +1000,7 @@ FixMyStreet::override_config {
         $mech->submit_form_ok({ with_fields => { payenet_code => 54321 } });
 
         my $content = $mech->content;
-        my ($id) = ($content =~ m#reference number\s*<br><strong>RBK-(\d+)<#);
+        my ($id) = ($content =~ m#Request number: RBK-(\d+)#);
         ok $id, "confirmation page contains id";
         my $report = FixMyStreet::DB->resultset("Problem")->find({ id => $id });
 
@@ -1083,7 +1083,7 @@ FixMyStreet::override_config {
         $mech->submit_form_ok({ with_fields => { payenet_code => 54321 } });
 
         my $content = $mech->content;
-        my ($id) = ($content =~ m#reference number\s*<br><strong>RBK-(\d+)<#);
+        my ($id) = ($content =~ m#Request number: RBK-(\d+)#);
         ok $id, "confirmation page contains id";
         my $report = FixMyStreet::DB->resultset("Problem")->find({ id => $id });
 
@@ -1163,7 +1163,7 @@ FixMyStreet::override_config {
         $mech->submit_form_ok({ with_fields => { payenet_code => 54321 } });
 
         my $content = $mech->content;
-        my ($id) = ($content =~ m#reference number\s*<br><strong>RBK-(\d+)<#);
+        my ($id) = ($content =~ m#Request number: RBK-(\d+)#);
         ok $id, "confirmation page contains id";
         my $new_report = FixMyStreet::DB->resultset("Problem")->find({ id => $id });
 

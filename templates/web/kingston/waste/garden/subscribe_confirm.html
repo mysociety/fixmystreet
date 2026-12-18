@@ -5,7 +5,7 @@ INCLUDE waste/header.html;
 
 <div class="govuk-panel govuk-panel--confirmation">
     <h1 class="govuk-panel__title">
-        Thank you for contacting the Royal Borough of Kingston Council
+        Thank you for starting your garden waste service
     </h1>
     <div class="govuk-panel__body">
         <p>
@@ -13,10 +13,7 @@ INCLUDE waste/header.html;
         </p>
         [% IF reference %]
         <p>
-            Your card payment was successful
-        </p>
-        <p>
-            Payment reference [% reference %]
+            Payment reference: [% reference %]
         </p>
         [% END %]
     </div>
@@ -48,33 +45,17 @@ You have signed up for the garden waste collection at [% ADDRESS %].
 <p>
 [% IF type != 'amend' %]
   [% IF new_bins > 0 %]
-    We will aim to deliver your garden waste [% container_str %] within 20 working days.
-    Your subscription will start on the next garden waste collection date for your
-    address after the delivery of your garden waste [% container_str %]. We will email you again
-    when our waste team have delivered your [% container_str %].
+    <p>We will process your request within 10 working days. During this time, we will deliver your new [% container_str %].</p>
+    <p>After 10 working days, your 12-month subscription starts from your next garden waste <a href='https://www.kingston.gov.uk/bins-and-recycling/collections/check-your-bin-collection-day'>collection day</a></p>
     [% ELSE %]
-    For new customers, your subscription starts from your first collection.
-    If you are a returning customer, your service will continue from your last subscription end date.
-    [% END %]
+    <p>We will process your request within 4 working days.</p>
+    <p>After 4 working days, your 12-month subscription starts from your next garden waste <a href='https://www.kingston.gov.uk/bins-and-recycling/collections/check-your-bin-collection-day'>collection day</a></p>
+  [% END %]
 [% ELSIF new_bins > 0 %]
     We will aim to deliver your garden waste [% container_str %] within 20 working days.
 [% ELSE %]
     Changes to your subscription will show up on your bin calendar shortly.
 [% END %]
-</p>
-
-<p>
-You can <a target="_blank" href="[% cobrand.feature('waste_features').garden_check_bin_day_link %]">check your collection day online</a>.
-Your garden waste needs to be at the boundary of your property by [% cobrand.garden_collection_time %] on the day of collection.
-</p>
-
-<p>
-<a target="_blank" href="[% cobrand.feature('waste_features').garden_what_can_be_collected_link %]">
-Find out what you can put in your garden waste [% container_str %] on our website</a>.
-</p>
-
-<p>
-If you have any problems with your subscription, contact Kingston’s Customer Services team on 020 8547 5002.
 </p>
 
 <!-- <p><a class="govuk-button" href="/waste/[% property_id %]">Show upcoming bin days</a></p> -->
