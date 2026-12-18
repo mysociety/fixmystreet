@@ -110,4 +110,10 @@ TRY;
 CATCH file;
 END;
 
+IF c.user.is_superuser;
+    scripts.push(
+        version('/cobrands/fixmystreet/superuser.js')
+    );
+END;
+
 ~%]
