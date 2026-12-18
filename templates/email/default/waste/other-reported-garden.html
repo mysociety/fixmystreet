@@ -42,7 +42,11 @@ INCLUDE '_email_top.html';
 </th>
 
 [% WRAPPER '_email_sidebar.html' object = report %]
-    <h2 style="[% h2_style %]">[% report.title | html %]</h2>
+[% IF report.title == 'Garden Subscription - New' %]
+    <h2 style="[% h2_style %]">New garden waste subscription</h2>
+[% ELSE %]
+    <h2 style="[% h2_style %]">[% report.title %]</h2>
+[% END %]
     [% report.detail | html_para_email(secondary_p_style) %]
 [% END %]
 

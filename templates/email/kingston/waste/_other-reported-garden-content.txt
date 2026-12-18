@@ -1,0 +1,40 @@
+[% match = report.name.match('^(\w+)\s') ~%]
+Hi [% match.0 %],
+
+[% email_summary %]
+
+[% report.detail %]
+
+== When your subscription starts ==
+
+[% IF new_bins > 0 ~%]
+We will aim to deliver your [% IF sacks %]roll of sacks[% ELSE %]new bin(s)[% END %] within 10 working days.
+
+When you have your [% IF sacks %]roll of sacks[% ELSE %]new bin(s)[% END %], your 12-month subscription starts from your next garden waste collection day.
+[% ELSE %]
+We will process your request within 4 working days.
+
+After the 4 working days, your 12-month subscription starts from your next garden waste collection day.
+[% END %]
+
+== Payment receipt ==
+
+[% IF admin_fee ~%]
+New bins: [% new_bins %]
+[% END %]
+
+[% INCLUDE show_fields payments=1 fields=[
+    [ 'Bin cost', 'admin_fee' ],
+    [ 'Subscription', 'payment' ],
+] %]
+
+[% IF total AND admin_fee ~%]
+Total payment: £[% pounds(total / 100) %]
+[% END %]
+
+== Your collection ==
+
+Your garden waste needs to be at the boundary of your property by [% cobrand.garden_collection_time %] on your collection day (https://www.kingston.gov.uk/bins-and-recycling/collections/check-your-bin-collection-day).
+
+Find out what you can put in your garden waste:
+[% cobrand.feature('waste_features').garden_what_can_be_collected_link %]
