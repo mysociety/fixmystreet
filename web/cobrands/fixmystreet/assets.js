@@ -59,6 +59,7 @@ OpenLayers.Layer.VectorBase = OpenLayers.Class(OpenLayers.Layer.Vector, {
         if (!this.fixmystreet.always_visible) {
             // Show/hide the asset layer when the category is chosen
             if (this.relevant()) {
+                fixmystreet.log.call(this, 'setting visible');
                 this.setVisibility(true);
                 this.zoom_to_assets();
             } else {
@@ -195,12 +196,15 @@ OpenLayers.Layer.VectorBase = OpenLayers.Class(OpenLayers.Layer.Vector, {
     },
 
     asset_found: function() {
+        var feature = fixmystreet.assets.selectedFeature();
+        fixmystreet.log.call(this, 'asset_found', feature);
         if (this.fixmystreet.actions && this.fixmystreet.actions.asset_found) {
-            this.fixmystreet.actions.asset_found.call(this, fixmystreet.assets.selectedFeature());
+            this.fixmystreet.actions.asset_found.call(this, feature);
         }
     },
 
     asset_not_found: function() {
+        fixmystreet.log.call(this, 'asset_not_found');
         if (this.fixmystreet.actions && this.fixmystreet.actions.asset_not_found) {
             this.fixmystreet.actions.asset_not_found.call(this);
         }
@@ -349,6 +353,7 @@ OpenLayers.Layer.VectorNearest = OpenLayers.Class(OpenLayers.Layer.VectorBase, {
     },
 
     road_found: function() {
+        fixmystreet.log.call(this, 'road_found', this.selected_feature);
         if (this.fixmystreet.actions && this.fixmystreet.actions.found) {
             this.fixmystreet.actions.found(this, this.selected_feature);
         } else if (!fixmystreet.assets.selectedFeature()) {
@@ -357,6 +362,7 @@ OpenLayers.Layer.VectorNearest = OpenLayers.Class(OpenLayers.Layer.VectorBase, {
     },
 
     road_not_found: function() {
+        fixmystreet.log.call(this, 'road_not_found');
         if (this.fixmystreet.actions && this.fixmystreet.actions.not_found) {
             this.fixmystreet.actions.not_found(this);
         } else {
@@ -896,11 +902,13 @@ fixmystreet.assets = {
         return new OpenLayers.Style(f);
     },
     named_select_action_found: function(asset) {
+        fixmystreet.log.call(this, 'named_select_action_found', asset);
         var fn = this.fixmystreet.construct_selected_asset_message || this.construct_selected_asset_message;
         var message = fn.call(this, asset) || get_asset_pick_message.call(this);
         this.map_messaging.asset = message;
     },
     named_select_action_not_found: function() {
+        fixmystreet.log.call(this, 'named_select_action_not_found');
         this.map_messaging.asset = get_asset_pick_message.call(this);
     },
 
@@ -1583,11 +1591,13 @@ fixmystreet.message_controller = (function() {
 
     return {
         asset_found: function() {
+            fixmystreet.log.call(this, 'message_controller.asset_found');
             responsibility_off(this, 'asset');
             return ($('#' + stopperId).length);
         },
 
         asset_not_found: function() {
+            fixmystreet.log.call(this, 'message_controller.asset_not_found');
             if (!this.visibility) {
                 responsibility_off(this, 'asset');
             } else {
@@ -1608,6 +1618,7 @@ fixmystreet.message_controller = (function() {
         // then you should pass in a criterion function to test the found feature,
         // plus an ID of the message to be shown
         road_found: function(layer, feature, criterion, msg_id) {
+            fixmystreet.log.call(layer, 'message_controller.road_found', feature);
             if (fixmystreet.assets.selectedFeature()) {
                 responsibility_off(layer, 'road');
             } else if (!criterion || criterion(feature)) {
@@ -1630,6 +1641,7 @@ fixmystreet.message_controller = (function() {
         // probably a field or something. Show an error to that effect,
         // unless an asset is selected.
         road_not_found: function(layer, criterion) {
+            fixmystreet.log.call(layer, 'message_controller.road_not_found');
             // don't show the message if clicking on a National Highways road
             if (fixmystreet.body_overrides.get_only_send() == 'National Highways' || !layer.visibility) {
                 responsibility_off(layer, 'road');
