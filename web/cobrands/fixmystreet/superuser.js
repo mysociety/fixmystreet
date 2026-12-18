@@ -2,7 +2,10 @@
 
 (function(){
 
-if (!fixmystreet.assets) return;
+const toggle = document.getElementById('js-map-layers-debugging');
+if (!toggle || !fixmystreet.assets?.layers.length) {
+    return;
+}
 
 /* Try and display a nice enough name from the layer information available */
 function layer_name(layer) {
@@ -50,7 +53,6 @@ fixmystreet.log = function(...args) {
 };
 
 /* Set up the panel */
-const toggle = document.getElementById('js-map-layers-debugging');
 const block = toggle.querySelector('div');
 for (let i = 0; i < fixmystreet.assets.layers.length; i++) {
     const layer = fixmystreet.assets.layers[i];
