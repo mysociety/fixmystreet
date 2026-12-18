@@ -16,6 +16,10 @@
     [% END %]
   </ul>
 [% END %]
+
+<details>
+    <summary>[% loc('View categories') %]</summary>
+
 <fieldset>
   <legend>
   [% IF hint %]
@@ -34,3 +38,5 @@
       [% INCLUDE checkboxes contacts=group.categories %]
     [% END %]
 </fieldset>
+
+</details>
