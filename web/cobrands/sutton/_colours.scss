@@ -5,28 +5,26 @@ $menu-image: 'menu-black';
 $red: #cf1643;
 $green:#00856a;
 $green-l2:#40a360;
-$teal: #00a3b6;
-$orange: #ec6723;
-$purple: #84328a;
+$purple: #84328A;
 $yellow: #f9b34a;
-$blue: 	#3466af;
+$yellow-dark: #ee9309;
+$blue: #1D70B8;
+$blue-dark: #003078;
 
 $white: #fff;
 $black: #0b0c0c;
-$black-l2: #505a5f;
 $grey:#757474;
 $grey-l1:#DBDBDB; // Footer background
-$grey-l2: #f8f9fa; // bg light
+$grey-l2: #f5f5f5; // bg light
 
 $primary: $green-l2;
 $primary_b: $black;
 $primary_text: $primary_b;
 
-
-$link-color: #3466af;
-$link-hover-color:#003078;
-$link-visited-color: #1d3860;
-$link-active-color: #0b0c0c;
+$link-color: $blue;
+$link-hover-color: $blue-dark;
+$link-visited-color: $purple;
+$link-active-color: $black;
 
 $primary_link_color: $link-color;
 $primary_link_hover_color: $link-hover-color;
@@ -44,7 +42,11 @@ $col_fixed_label: $primary;
 // $header-top-border-width: 4px;
 
 $mappage-header-height: 70px;
-$body-font: "proxima-nova","Helvetica","Arial",sans-serif;
+
+$heading-font: "Nunito Sans", sans-serif;
+$body-font: "Nunito Sans", sans-serif;
+$meta-font: $body-font;
+
 $border-radius: 0px;
 
 $postcodeform-background: transparent;
@@ -67,10 +69,10 @@ $dropzone-background-color: $white;
     margin: $margin;
     border: 2px solid $black;
     box-shadow: none;
+    border-radius: 0;
 
     &:focus {
-        background-color: mix($green, $white, 5%);
-        outline: 3px solid #f9b34a;
+        outline: 3px solid $yellow;
     }
 }
 
@@ -78,6 +80,19 @@ $dropzone-background-color: $white;
     color: $black;
     font-weight: 700;
 }
+
+$button-primary-bg-top: $yellow;
+$button-primary-bg-bottom: $yellow;
+$button-primary-border: $black;
+$button-primary-text: $black;
+$button-primary-hover-bg-top: $yellow-dark;
+$button-primary-hover-bg-bottom: $yellow-dark;
+$button-primary-hover-border: $black;
+$button-primary-hover-text: $black;
+$button-primary-focus-bg-top: $yellow;
+$button-primary-focus-bg-bottom: $yellow;
+$button-primary-focus-border: $black;
+$button-primary-focus-text: $black;
 
 @mixin sutton-button($background-color: $white, $color: $green, $border-color: $green) {
     // For a button with more empashis use: 
@@ -89,6 +104,7 @@ $dropzone-background-color: $white;
     background: $background-color !important;
     border-radius: $border-radius;
     padding: 0.5em;
+    font-weight: 400;
 
     // This gets rid of the .govuk-button box-shadow
     box-shadow: none;
@@ -107,8 +123,8 @@ $dropzone-background-color: $white;
 
     &:focus {
         border-color: $yellow;
-        color: $black;
-        background-color: $yellow;
+        color: $black !important;
+        background-color: $yellow !important;
         outline: 2px solid $black;
     }
 
@@ -127,12 +143,4 @@ $dropzone-background-color: $white;
     padding: 0;
     position: absolute;
     width: 1px;
-}
-
-@mixin hide-text($height) {
-    padding-top: $height;
-    padding-bottom: 0;
-    height: 0;
-    overflow: hidden;
-    white-space: nowrap;
 }

@@ -1,35 +1,3 @@
-@font-face {
-    font-family: "proxima-nova";
-    src: url("/cobrands/sutton/fonts/proximanova-semibold-webfont.woff2") format("woff2"), url("/cobrands/sutton/fonts/proximanova-semibold-webfont.woff") format("woff");
-    font-display: auto;
-    font-style: normal;
-    font-weight:700
-}
-
-@font-face {
-    font-family: "proxima-nova";
-    src: url("/cobrands/sutton/fonts/proximanova-bold-webfont.woff2") format("woff2"), url("/cobrands/sutton/fonts/proximanova-bold-webfont.woff") format("woff");
-    font-display: auto;
-    font-style: normal;
-    font-weight:900
-}
-
-@font-face {
-    font-family: "proxima-nova";
-    src: url("/cobrands/sutton/fonts/proximanova-regular-webfont.woff2") format("woff2"), url("/cobrands/sutton/fonts/proximanova-regular-webfont.woff") format("woff");
-    font-display: auto;
-    font-style: normal;
-    font-weight:400
-}
-
-@font-face {
-    font-family: "proxima-nova";
-    src: url("/cobrands/sutton/fonts/proximanova-light-webfont.woff2") format("woff2"), url("/cobrands/sutton/fonts/proximanova-light-webfont.woff") format("woff");
-    font-display: auto;
-    font-style: normal;
-    font-weight:300
-}
-
 @import "../sass/h5bp";
 @import "./_colours";
 @import "../sass/mixins";
@@ -45,29 +13,30 @@
 }
 
 body {
-    // This will override the use of the default "Helmet" font in some elements.
-    font-family: $body-font !important;
     color: $primary_b;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.25;
 }
 
-h1, h2, h3, .h1, .h2, .h3 {
-    font-family: $body-font;
-    font-weight: bold;
+h1, .h1,
+h2, .h2,
+h3, .h3 {
+    font-weight: 700;
 }
 
 h1, .h1 {
-    font-size: 2em;
-    line-height: 1.25em;
+    font-size: 28px;
+    line-height: 35px;
 }
 
-h2, .h2 {
-    font-size: 1.5em;
+h2, .h2,
+#front-main h1 {
+    font-size: 24px;
+    line-height: 30px;
 }
 
 h3, .h3 {
-    font-size: 1.17em;
+    font-size: 20px;
+    line-height: 25px;
 }
 
 .visually-hidden {
@@ -110,6 +79,10 @@ a,
     background: linear-gradient(45deg,$green 5%,#00715a 20%,$green 60%,$green-l2);
 }
 
+ul li {
+    list-style: disc;
+}
+
 // HEADER
 
 #site-header {
@@ -132,7 +105,7 @@ a,
 
 .nav-menu {
     a {
-        background-color: #CFDCDA;
+        background-color: $white;
         color: $black;
         font-weight: bold;
         text-decoration: none;
@@ -142,7 +115,7 @@ a,
 // GENERAL
 
 .site-message {
-  background-color: #f9b34a;
+  background-color: $yellow;
   border: none;
 }
 
@@ -151,6 +124,8 @@ a,
     h1 {
         color: $white;
         margin-bottom: 0;
+        font-size: 32px;
+        line-height: 40px;
         margin-top: 0;
     }
 }
@@ -169,26 +144,68 @@ a,
     }
 }
 
-.postcode-form-box {
-    font-family: $body-font;
+.postcode-form-box input#sub,
+.waste .govuk-button,
+.btn--primary {
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 2px solid $black;
+    border-radius: 0;
+    background-color: $yellow;
+    color: $black;
+    font-size: 16px;
+    line-height: 20px;
+    box-shadow: none;
+    font-weight: 400;
 
-    div {
-        border: none;
-        $border-radius: 50px;
+    &:link,
+    &:visited {
+        color: $black;
     }
-    input#pc {
-        @include sutton-form-input($margin: 0 0 0 0, $padding: 5px 0.5em);
-        font-size: 1.25em;
 
-        &:hover {
-            background-color: $white;
+    &:hover {
+        background-color: $yellow-dark;
+        color: $black;
+    }
+
+    &:focus,
+    &:focus:not(:active):not(:hover) {
+        background-color: $yellow;
+        color: $black;
+        box-shadow: none;
+        outline: 2px solid $black;
+        outline-offset: -2px;
+    }
+
+    &:active {
+        top: 0;
+    }
+}
+
+.postcode-form-box {
+    div {
+        max-width: 375px;
+        border: none;
+        gap: 8px;
+    }
+
+    input#pc {
+        flex: 1 1 100%;
+        box-sizing: border-box;
+        height: 52px;
+        margin: 0;
+        padding: 0 0.5em;
+        border: 2px solid $black;
+        box-shadow: none;
+        font-size: 16px;
+
+        &:focus {
+            outline: 3px solid $yellow;
         }
     }
 
     input#sub {
-        margin-left: 0.5em;
-        font-size: 1.25em;
-        @include sutton-button($background-color: $green, $color: $white);
+        flex: 1 1 100%;
     }
 }
 
@@ -208,15 +225,9 @@ label {
     }
 }
 
-input[type="submit"] {
-    border-radius: 5px;
-}
-
 .multi-select-button {
     &:focus {
-        outline: none;
-        border: 1px solid #52A8EC;
-        box-shadow: 0 1px 3px #000, 0 0 8px #52A8EC;
+        outline: 3px solid $yellow;
     }
 }
 
@@ -233,7 +244,7 @@ p.form-error {
     padding: 0;
     border-radius: 0;
 
-    color: #A22C2E;
+    color: $red;
     font-weight: 700;
 }
 
@@ -255,10 +266,9 @@ p.form-error {
 #front_stats {
     color: $blue;
     background: transparent;
-    font-family: $body-font;
 }
 
-.btn,
+.btn:not(.btn--primary),
 .lbs-button--tertiary {
     @include sutton-button;
 }
@@ -413,14 +423,6 @@ p.form-error {
             margin-bottom: 0.5em;
         }
     }
-
-    .govuk-button {
-        @include sutton-button;
-        // Corrects the default behaviour top:2px;
-        &:active {
-            top: 0;
-        }
-    }
 }
 
 
@@ -452,7 +454,7 @@ input[type="text"], input[type="email"], textarea {
 .govuk-radios__input:focus + .govuk-radios__label:before {
     border-width: 3px;
     // Overrides the inherit behaviour from govuk
-    box-shadow: 0 0 0 3px mix($green, $white, 65%) !important;
+    box-shadow: 0 0 0 3px $yellow !important;
 }
 
 .govuk-list.govuk-error-summary__list {

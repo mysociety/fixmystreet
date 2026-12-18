@@ -1,8 +1,44 @@
 @import "_colours";
 @import "../sass/layout";
 
+
 body {
     background-color: $white;
+    font-size: 19px;
+    line-height: 1.26;
+}
+
+h3, .h3 {
+    font-size: 22px;
+    line-height: 28px;
+}
+
+.page-title-wrapper h1 {
+    font-size: 36px;
+    line-height: 45px;
+}
+
+@media (min-width: 64em) {
+    h1, .h1 {
+        font-size: 32px;
+        line-height: 48px;
+    }
+
+    h2, .h2,
+    #front-main h1 {
+        font-size: 28px;
+        line-height: 35px;
+    }
+
+    h3, .h3 {
+        font-size: 24px;
+        line-height: 32px;
+    }
+
+    .page-title-wrapper h1 {
+        font-size: 42px;
+        line-height: 52px;
+    }
 }
 
 #site-header {
@@ -59,10 +95,6 @@ body {
 #front-main {
     margin-top: 60px;
 
-    h2 {
-        color: $black-l2;
-    }
-
     a {
         @include sutton-button;
         border-width: 2px;
@@ -78,17 +110,35 @@ body {
     }
 }
 
+.postcode-form-box input#sub,
+.waste .govuk-button,
+.btn--primary {
+    font-size: 19px;
+    line-height: 24px;
+}
+
+.postcode-form-box {
+    div {
+        width: auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 16px;
+    }
+
+    input#pc {
+        flex: 1 1 auto;
+        max-width: 275px;
+        height: 53px;
+        font-size: 19px;
+    }
+
+    input#sub {
+        flex: 0 0 auto;
+    }
+}
+
 .content {
     padding-top: 4%;
-}
-
-h1 {
-    font-size: 2.5em;
-}
-
-input.form-error,
-textarea.form-error {
-    border-radius: 4px;
 }
 
 body.mappage #site-header {
@@ -112,7 +162,6 @@ body.mappage #site-header {
     }
 
     .lbs-footer--secondary {
-        background-color: $white;
 
         nav {
             height: 55px;
@@ -127,8 +176,7 @@ body.mappage #site-header {
                 align-items: center;
 
                 li {
-                    margin: 0 2rem 0 0;
-                    margin-bottom: 0.5em;
+                    margin: 0 2rem 0.5em 0;
                 }
 
                 &.lbs-footer__navigation--social {
