@@ -385,6 +385,10 @@ legend,
     display: inline;
     font-weight: normal;
   }
+
+  p, ul, ol {
+      font-weight: normal;
+  }
 }
 
 .form-control {
@@ -2512,6 +2516,19 @@ html.js #map .noscript {
   cursor: move;
   cursor: -webkit-grabbing;
   cursor: grabbing;
+}
+
+#js-map-layers-debugging {
+  background-color: #333;
+  color: #fff;
+  opacity: 0.9;
+  padding: 0.5em;
+  position: absolute;
+  bottom: 0.5em;
+  left: 0.5em;
+  max-height: 50%;
+  max-width: 20em;
+  overflow: auto;
 }
 
 /* Drag is only present in noscript form. XXX Copy from core. */

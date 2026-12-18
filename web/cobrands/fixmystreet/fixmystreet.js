@@ -4,6 +4,7 @@
  */
 
 var fixmystreet = fixmystreet || {};
+fixmystreet.log = function(){};
 
 /*
  * Find directionality of content

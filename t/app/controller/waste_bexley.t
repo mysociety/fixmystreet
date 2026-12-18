@@ -220,13 +220,13 @@ FixMyStreet::override_config {
         $mech->content_contains(
             'A blue recycling box collection has already been reported as missed');
         $mech->content_contains('Reported on: Friday 29 March 2024');
-        $mech->content_contains('Will be completed by: N/A');
+        $mech->content_contains('Will be completed by: Tuesday 2 April 2024');
         $mech->content_contains('Action: Please leave your waste out, our contractor will return soon');
 
         $mech->content_contains(
             'A green recycling box collection has already been reported as missed');
         $mech->content_contains('Reported on: Sunday 31 March 2024');
-        $mech->content_contains('Will be completed by: Tuesday 2 April 2024');
+        $mech->content_contains('Completed on: Monday 1 April 2024');
         $mech->content_contains('Not Put Out');
 
         subtest 'service_sort sorts correctly' => sub {
@@ -290,7 +290,8 @@ FixMyStreet::override_config {
                         external_id       => 'Whitespace-4',
                         open              => 1,
                         reported          => DateTime->new(year => 2024, month => 3, day => 29, hour => 1),
-                        will_be_completed => '',
+                        completed         => '',
+                        will_be_completed => DateTime->new(year => 2024, month => 4, day => 2, hour => 1),
                         latest_comment    => undef,
                     },
                     report_locked_out => 0,
@@ -314,7 +315,8 @@ FixMyStreet::override_config {
                         external_id       => 'Whitespace-5',
                         open              => 1,
                         reported          => DateTime->new(year => 2024, month => 3, day => 31, hour => 1),
-                        will_be_completed => DateTime->new(year => 2024, month => 4, day => 2, hour => 1),
+                        completed         => DateTime->new(year => 2024, month => 4, day => 1, hour => 10, minute => 39),
+                        will_be_completed => '',
                         latest_comment    => 'Not Put Out',
                     },
                     report_locked_out => 0,
