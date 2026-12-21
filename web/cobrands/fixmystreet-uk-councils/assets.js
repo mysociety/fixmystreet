@@ -581,7 +581,7 @@ fixmystreet.assets.buckinghamshire.drains_construct_selected_asset_message = fun
     if (!asset.attributes.last_cleaned_date) {
         return '';
     }
-    return 'This gulley was last cleaned on ' + bucks_format_date(asset.attributes.last_cleaned_date);
+    return 'This gulley was last attended on ' + bucks_format_date(asset.attributes.last_cleaned_date);
 };
 
 fixmystreet.assets.buckinghamshire.verge_found = function(layer, feature) {
