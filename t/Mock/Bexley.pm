@@ -425,8 +425,8 @@ sub _site_collections {
                 RoundSchedule => 'RND-6 Wed Wk 2',
             },
 
-            # CW-SACK (Clinical waste) not shown in bin days list but we allow
-            # missed collection report
+            # CW-SACK (Clinical waste) not shown in bin days list, but staff
+            # can see if a property has it
             {
                 SiteServiceID          => 99,
                 ServiceItemDescription => 'Clinical Waste Sack',
