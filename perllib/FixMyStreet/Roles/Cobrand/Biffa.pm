@@ -37,4 +37,18 @@ sub bin_addresses_for_postcode {
     return \@data;
 }
 
+sub look_up_property {
+    my ( $self, $uprn ) = @_;
+
+    # XXX Implement fetch_whitespace_data like we do for Bexley
+
+    my $site = $self->whitespace->GetSiteInfo($uprn);
+
+    return {
+        id => $uprn,
+        uprn => $uprn,
+        address => $site->{Site}{SiteFullAddress},
+    };
+}
+
 1;
