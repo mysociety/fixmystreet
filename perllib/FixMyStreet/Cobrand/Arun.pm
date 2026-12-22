@@ -1,25 +1,31 @@
 =head1 NAME
 
-FixMyStreet::Cobrand::Whatever - code specific to the Whatever cobrand
+FixMyStreet::Cobrand::Arun - code specific to the Arun cobrand
 
 =head1 SYNOPSIS
 
-Rutland is a unitary authority, with a Salesforce backend.
+# XXX
 
 =head1 DESCRIPTION
 
 =cut
 
 package FixMyStreet::Cobrand::Arun;
-use parent 'FixMyStreet::Cobrand::Bromley';
+use parent 'FixMyStreet::Cobrand::UKCouncils';
 
 use strict;
 use warnings;
 
-sub council_area_id { return 2498; }
+use Moo;
+
+with 'FixMyStreet::Cobrand::Arun::Waste';
+
+sub council_area_id { return 2463; }
 sub council_area { return 'Arun'; }
-sub council_name { return 'Arun Council'; }
+sub council_name { return 'Arun District Council'; }
 sub council_url { return 'arun'; }
+
+sub wasteworks_only { 1 }
 
 sub asset_moniker { 'biffa' }
 

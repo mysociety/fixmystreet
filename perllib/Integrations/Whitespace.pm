@@ -108,6 +108,17 @@ sub call {
     return $som->result;
 }
 
+sub GetActiveAddresses {
+    my ($self, $postcode) = @_;
+
+    my $res = $self->call( 'GetActiveAddresses', $postcode,
+        getActiveAddressInput => ixhash( Postcode => $postcode ) );
+
+    my $addresses = force_arrayref( $res->{Addresses}, 'Address' );
+
+    return $addresses;
+}
+
 sub GetSiteCollections {
     my ($self, $uprn) = @_;
 
