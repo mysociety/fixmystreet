@@ -17,7 +17,6 @@ use strict;
 use warnings;
 
 use Moo;
-
 with 'FixMyStreet::Cobrand::Arun::Waste';
 
 sub council_area_id { return 2463; }
