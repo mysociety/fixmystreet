@@ -870,11 +870,11 @@ FixMyStreet::override_config {
             $echo->mock('GetServiceUnitsForObject', \&garden_waste_one_bin);
             $mech->log_in_ok($staff_user->email);
 
-            set_fixed_time('2021-01-01T00:00:00Z');
+            set_fixed_time('2021-02-01T00:00:00Z');
             $mech->get_ok('/waste/12345');
             $mech->content_contains('/waste/12345/garden_renew');
 
-            set_fixed_time('2020-12-31T23:59:59Z');
+            set_fixed_time('2021-01-31T23:59:59Z');
             $mech->get_ok('/waste/12345');
             $mech->content_lacks('/waste/12345/garden_renew');
         };
