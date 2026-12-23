@@ -142,6 +142,8 @@ sub waste_check_staff_payment_permissions {
 
 =item * Any property with a FAS refuse service can request sacks
 
+=item * Even staff must provide an email address for garden subscriptions
+
 =back
 
 =cut
@@ -153,6 +155,8 @@ sub garden_collection_time { '6am' }
 sub waste_garden_allow_cancellation { 'staff' }
 
 sub waste_garden_maximum { 5 }
+
+sub garden_staff_provide_email { 1 }
 
 before waste_extra_service_info => sub {
     my ($self, $property, @rows) = @_;
