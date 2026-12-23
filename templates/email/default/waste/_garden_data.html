@@ -49,7 +49,9 @@ ELSIF report.title == 'Garden Subscription - Cancel'; SET type = 'cancel';
 ELSIF report.title == 'Garden Subscription - Transfer'; SET type = 'transfer';
 END;
 
-IF type == 'renew';
+IF (type == 'new' OR type == 'renew') AND cobrand.moniker == 'kingston';
+SET email_summary = "Thank you for starting your garden waste service. Your subscription lasts for 12 months from your first collection.";
+ELSIF type == 'renew';
     SET email_summary = "Thank you for renewing your subscription to " _ cobrand.council_area _ "’s garden waste collection service.";
     SET renew_year_end = report.created.year + 1;
 ELSIF type == 'cancel';
