@@ -430,6 +430,7 @@ FixMyStreet::override_config {
         check_extra_data_post_confirm($new_report);
         my $id = $new_report->id;
 
+        $mech->content_contains('STAGING SITE TESTING');
         $mech->content_like(qr#<a href="http://example.org/faq\?query=1&amp;redirectlink=%2Fen&amp;cancelRedirectLink=%2Fen&amp;consentMessage=yes&amp;debitnameparameter=WasteWorks&amp;firstname=Test&amp;lastname=McTest&amp;emailaddress=test%40example.net&amp;telephonenumber&amp;payAmount=50.00&amp;houseno=&amp;streetname=&amp;area=&amp;postcode=AN1%204UT&amp;additionalref=BRT-$id-1000000002" class="govuk-button">Set up a direct debit</a>#, 'Link to direct debit form present');
         $mech->content_like(qr#/waste/12345"[^>]*>Show upcoming#, "contains link to bin page");
 
@@ -507,6 +508,15 @@ FixMyStreet::override_config {
         like $body, qr/Bins to be removed: 1/;
         like $body, qr/Total:.*?50.00/;
         $new_report->delete;
+    };
+
+    subtest 'check no DD sub out of time' => sub {
+        set_fixed_time('2021-03-09T17:00:00Z');
+        $mech->get_ok('/waste/12345/garden');
+        $mech->submit_form_ok({ form_number => 1 });
+        $mech->submit_form_ok({ with_fields => { existing => 'no' } });
+        $mech->content_contains('in production will only be available Jan');
+        set_fixed_time('2023-01-09T17:00:00Z'); # Set a date when garden service full price for most tests
     };
 
     subtest 'check new sub direct debit payment' => sub {

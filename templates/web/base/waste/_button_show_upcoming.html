@@ -1,3 +1,4 @@
+[% USE date %]
 [% # sometimes we have the property on the stash, sometimes it's just the report (e.g. token confirmation)
    property_id = property.id OR report.waste_property_id
    bin_days_url = c.uri_for_action('waste/bin_days', [ property_id ]) %]
@@ -18,8 +19,7 @@
   [% button_text = 'Show upcoming bin days' %]
 [% END %]
 
-[% UNLESS c.cobrand.moniker == 'merton' %]
-  [% IF c.cobrand.moniker == 'brent' AND report.get_extra_field_value('payment_method') == 'credit_card' %]
+[% IF c.cobrand.moniker == 'brent' AND report.category == 'Garden Subscription' AND report.get_extra_field_value('payment_method') == 'credit_card' AND (c.config.STAGING_SITE OR date.format(format='%m') > 2) %]
 <p>
   To ensure continuity of service, you can set up a direct debit now which will
   be in place when your service is due for renewal.
@@ -27,8 +27,10 @@
 <p>
   <a href="[% c.cobrand.waste_dd_redirect_url(c) %]" class="govuk-button">Set up a direct debit</a>
 </p>
-  [% END %]
+[% IF c.config.STAGING_SITE %]<p><strong>STAGING SITE TESTING: This would only be shown from March to December in production</strong></p>[% END %]
+[% END %]
 
+[% UNLESS c.cobrand.moniker == 'merton' %]
 <p>
   <a href="[% bin_days_url %]" class="govuk-button">[% button_text %]</a>
 </p>

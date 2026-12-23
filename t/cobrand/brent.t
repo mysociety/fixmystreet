@@ -1124,35 +1124,6 @@ https:\/\/report.brent.gov.uk\/report\/$id2,Graffiti,confirmed,"User Name",$date
 https:\/\/report.brent.gov.uk\/report\/$id2,Graffiti,confirmed,"User Name",$date,"Comment 5"$/, 'Multiple reports have multiple comments, still no body user comment';
 };
 
-sub get_report_from_redirect {
-    my $url = shift;
-
-    my ($report_id, $token) = ( $url =~ m#/(\d+)/([^/]+)$# );
-    my $new_report = FixMyStreet::DB->resultset('Problem')->find( {
-            id => $report_id,
-    });
-
-    return undef unless $new_report->get_extra_metadata('redirect_id') eq $token;
-    return ($token, $new_report, $report_id);
-}
-
-sub shared_echo_mocks {
-    my $e = Test::MockModule->new('Integrations::Echo');
-    $e->mock('GetPointAddress', sub {
-        return {
-            Id => 12345,
-            SharedRef => { Value => { anyType => '1000000002' } },
-            PointType => 'PointAddress',
-            PointAddressType => { Name => 'House' },
-            Coordinates => { GeoPoint => { Latitude => 51.55904, Longitude => -0.28168 } },
-            Description => '2 Example Street, Brent, NW2 1AA',
-        };
-    });
-    $e->mock('GetEventsForObject', sub { [] });
-    $e->mock('GetTasks', sub { [] });
-    return $e;
-}
-
 sub _trigger_sending_report {
     my $dir = tempdir( CLEANUP => 1 );
     $mech->clear_emails_ok;
