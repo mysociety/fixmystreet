@@ -46,15 +46,20 @@ sub validate {
     my $cobrand = $c->cobrand->moniker;
     my $is_staff_user = ($c->user_exists && ($c->user->from_body || $c->user->is_superuser));
     my $staff_provide_email = (ref $self) =~ /Garden/ && $c->cobrand->call_hook('garden_staff_provide_email');
+    my $kingston_garden = (ref $self) =~ /Garden/ && $c->cobrand->moniker eq 'kingston';
+    my $email_optional = ($is_staff_user && !$staff_provide_email) || $kingston_garden;
+    my $pboro_bulky = $cobrand eq 'peterborough' && (ref $self) =~ /Bulky/;
 
+    # Everyone must provide an email address, unless staff don't, or Kingston garden
     $email->add_error('Please provide an email address')
-        unless $email->is_inactive || $email->value || ($is_staff_user && !$staff_provide_email);
+        unless $email->is_inactive || $email->value || $email_optional;
 
+    # Peterborough, bulky collection non-staff users must provide a phone number
     $phone->add_error('Please provide a phone number')
-        if $cobrand eq 'peterborough' && (ref $self) =~ /Bulky/ && !$phone->is_inactive && !$phone->value && !$is_staff_user;
+        if $pboro_bulky && !$phone->is_inactive && !$phone->value && !$is_staff_user;
 
     $email->add_error('Please provide email and/or phone')
-        unless $phone->is_inactive || $phone->value || $email->value || !($is_staff_user && !$staff_provide_email) || $cobrand eq 'bromley';
+        unless $phone->is_inactive || $phone->value || $email->value || !$email_optional || $cobrand eq 'bromley';
 }
 
 1;

@@ -627,6 +627,42 @@ FixMyStreet::override_config {
         like $body, qr/Total:.*?20.00/;
     };
 
+    subtest 'renew credit card sub with phone number' => sub {
+        $mech->get_ok('/waste/12345/garden_renew');
+        $mech->submit_form_ok({ with_fields => {
+            current_bins => 1,
+            bins_wanted => 1,
+            name => 'Test McTest',
+        } });
+        $mech->content_contains('Please provide email and/or phone');
+        $mech->submit_form_ok({ with_fields => {
+            current_bins => 1,
+            bins_wanted => 1,
+            name => 'Test McTest',
+            phone => '+441234567890',
+        } });
+        $mech->content_contains('1 bin');
+        $mech->content_contains('20.00');
+        $mech->submit_form_ok({ with_fields => { goto => 'intro' } });
+        $mech->content_contains('<span id="cost_pa">20.00');
+        $mech->content_contains('<span id="cost_now">20.00');
+        $mech->submit_form_ok({ with_fields => {
+            current_bins => 1,
+            bins_wanted => 1,
+        } });
+        $mech->submit_form_ok({ with_fields => { tandc => 1 } });
+        is $sent_params->{items}[0]{amount}, 2000, 'correct amount used';
+        is $sent_params->{items}[1]{amount}, undef, 'correct amount used';
+
+        my ( $token, $new_report, $report_id ) = get_report_from_redirect( $sent_params->{returnUrl} );
+
+        check_extra_data_pre_confirm($new_report, type => 'Renew', new_bins => 0);
+        is $new_report->user->phone, '+441234567890';
+        is $new_report->user->phone_verified, 1;
+        is $new_report->user->email, undef;
+        $new_report->delete;
+    };
+
     subtest 'renew credit card sub with an extra bin' => sub {
         set_fixed_time('2021-03-09T17:00:00Z'); # After sample data collection
         $mech->log_in_ok($user->email);
@@ -989,7 +1025,14 @@ FixMyStreet::override_config {
         $mech->get_ok('/waste/12345/garden_renew');
         $mech->submit_form_ok({ with_fields => {
             name => 'a user',
-            email => 'a_user@example.net',
+            current_bins => 1,
+            bins_wanted => 1,
+            payment_method => 'credit_card',
+        }});
+        $mech->content_contains('Please provide email and/or phone');
+        $mech->submit_form_ok({ with_fields => {
+            name => 'a user',
+            phone => '+447700900002',
             current_bins => 1,
             bins_wanted => 1,
             payment_method => 'credit_card',
