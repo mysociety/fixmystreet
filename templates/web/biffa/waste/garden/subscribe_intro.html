@@ -1,0 +1,13 @@
+[% INCLUDE waste/header.html %]
+
+[% PROCESS 'govuk/fields.html' %]
+[% PROCESS title title=form.title %]
+[% PROCESS errors %]
+
+TODO Preamble
+
+<form method="post" action="garden">
+  [% PROCESS form %]
+</form>
+
+[% INCLUDE footer.html %]
