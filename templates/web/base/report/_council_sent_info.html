@@ -8,7 +8,7 @@
     [% duration_clause %][% IF duration_clause %]. [% END %]
     <strong>
     [%- IF can_display_external_id %]
-        [%- IF c.cobrand.moniker == 'hounslow' %]
+        [%- IF c.cobrand.moniker == 'hounslow' OR problem.to_body_named('Canal & River Trust') %]
             [%- tprintf('Reference:&nbsp;%s', problem.external_id) %].
         [%- ELSIF c.cobrand.moniker == 'isleofwight' %]
             [%- tprintf('Enquiry ref:&nbsp;%s', problem.external_id) %].
