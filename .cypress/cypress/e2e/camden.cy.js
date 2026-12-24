@@ -37,4 +37,12 @@ it("correctly selects/deselects assets when pin repositioned", function() {
     cy.wait('@trees-layer');
     cy.get('.map-mobile-report-button:visible').click();
     cy.contains('You have selected tree');
+
+    cy.get('.olMapViewport')
+        .trigger('mousedown', { which: 1, clientX: 250, clientY: 150 })
+        .trigger('mousemove', { which: 1, clientX: 350, clientY: 150})
+        .trigger('mouseup', { which: 1, clientX: 350, clientY: 150});
+    cy.wait('@trees-layer');
+    cy.get('.map-mobile-report-button:visible').click();
+    cy.contains('You can pick a');
 });
