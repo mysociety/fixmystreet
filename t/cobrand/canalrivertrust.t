@@ -74,6 +74,23 @@ FixMyStreet::override_config {
     for my $host ( qw/fixmystreet canalrivertrust/ ) {
         ok $mech->host($host), "change host to $host";
 
+        subtest "Report reference on $host" => sub {
+            $mech->log_out_ok;
+            my ($problem) = $mech->create_problems_for_body(1, $body, 'Blocked towpath', {
+                cobrand => $host,
+                whensent => \'current_timestamp',
+                external_id => '67890',
+            });
+            my $fms_ref = 'FixMyStreet ref:&nbsp;' . $problem->id;
+            $mech->get_ok($problem->url);
+            $mech->content_contains('Reference:&nbsp;67890');
+            $mech->content_lacks($fms_ref);
+
+            $problem->update({ external_id => undef });
+            $mech->get_ok($problem->url);
+            $mech->content_contains($fms_ref);
+        };
+
         for my $user ( undef, $standard_user_1, $standard_user_2, $staff_user ) {
             $user ? $mech->log_in_ok( $user->email ) : $mech->log_out_ok;
 
