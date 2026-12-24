@@ -286,6 +286,12 @@ camden:
     class: OpenLayers.Layer.VectorAssetMove
     max_resolution: 0.5971642833948135
     wfs_feature: Trees
+    snap_threshold: 10
+    feature_code: 'CentralAssetID'
+    asset_id_field: 'CentralAssetID'
+    actions:
+      asset_found: fixmystreet.assets.named_select_action_found
+      asset_not_found: fixmystreet.assets.named_select_action_not_found
 
 lincolnshire:
   - wfs_url: "https://tilma.staging.mysociety.org/mapserver/lincs"
