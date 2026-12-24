@@ -1,14 +1,4 @@
-if (!Object.keys) {
-  Object.keys = function(obj) {
-    var result = [];
-    for (var prop in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, prop)) {
-        result.push(prop);
-      }
-    }
-    return result;
-  };
-}
+// jshint esversion: 6
 
 function debounce(fn, delay) {
     var timeout;
@@ -185,6 +175,13 @@ $.extend(fixmystreet.utils, {
       begin_report: function(lonlat) {
         if (typeof lonlat.clone !== 'function') {
             lonlat = new OpenLayers.LonLat(lonlat.lon, lonlat.lat);
+        }
+
+        if (fixmystreet.assets) {
+            const feature = fixmystreet.assets.selectedFeature();
+            if (feature) {
+                feature.layer.get_select_control().unselectAll();
+            }
         }
 
         var draggable = !$("html").hasClass("mobile");

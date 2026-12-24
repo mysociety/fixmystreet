@@ -264,6 +264,7 @@ OpenLayers.Layer.VectorAssetMove = OpenLayers.Class(OpenLayers.Layer.VectorBase,
     initialize: function(name, options) {
         OpenLayers.Layer.VectorBase.prototype.initialize.apply(this, arguments);
         $(fixmystreet).on('maps:update_pin', this.checkSelected.bind(this));
+        $(fixmystreet).on('maps:update_pin', this.select_nearest_asset.bind(this));
         $(fixmystreet).on('report_new:category_change', this.changeCategory.bind(this));
         $(fixmystreet).on('report_new:category_change', this.checkSelected.bind(this));
     },
