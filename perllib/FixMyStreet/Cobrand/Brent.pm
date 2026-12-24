@@ -1538,7 +1538,7 @@ sub waste_munge_request_form_data {
 
 =item * Cheque payments are not an option
 
-=item * Renewals are available from beginning of Jan
+=item * Renewals are available from beginning of February (temporary for 2027)
 
 =cut
 
@@ -1556,7 +1556,7 @@ sub garden_due_date {
     my ($self, $end_date) = @_;
     return DateTime->new(
         year => $end_date->year,
-        month => 1,
+        month => 2,
         day => 1,
     );
 }

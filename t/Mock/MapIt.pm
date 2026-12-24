@@ -114,6 +114,9 @@ my @PLACES = (
     ['?', 51.512139, -0.013074, 2506, 'Tower Hamlets Borough Council', 'LBO'],
     ['WC1H 8EQ', 51.529432, -0.124514, 2505, 'Camden Borough Council', 'LBO'],
     ['?', 51.529430, -0.124510, 2505, 'Camden Borough Council', 'LBO'],
+    ['?', 51.528955, -0.125038, 2505, 'Camden Borough Council', 'LBO'],
+    ['?', 51.528985, -0.124997, 2505, 'Camden Borough Council', 'LBO'],
+    ['?', 51.528985, -0.125533, 2505, 'Camden Borough Council', 'LBO'],
     ['HA9 0FJ', 51.55904, -0.28168, 2488, 'Brent Council', 'LBO'], # Somewhere in Brent
     ['?', 51.564493, -0.277156, 2488, 'Brent Council', 'LBO'], # Housing estate in Brent
     ['?', 51.563623, -0.274082, 2488, 'Brent Council', 'LBO'], # Park in Brent
